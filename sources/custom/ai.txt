@@ -1,0 +1,7 @@
+# ============================================================
+# AI 服务 · 个人补充
+# 注意：Gemini 的 API 域名必须显式写出来，否则会被 global 分类的 Google 规则抢走
+# ============================================================
+
+DOMAIN-SUFFIX,openrouter.ai
+DOMAIN-SUFFIX,generativelanguage.googleapis.com

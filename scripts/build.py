@@ -1,0 +1,1470 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+rule-hub · 个人分流与去广告规则总仓库 · 构建脚本
+
+设计目标
+--------
+1. 单一数据源：sources/config.yaml + sources/custom/*.txt + sources/whitelist.txt
+2. 纯标准库：不需要 pip install，GitHub Actions 里 python3 scripts/build.py 直接跑
+3. 抗上游故障：缓存回退 + 数量暴跌熔断，绝不把已有规则清空
+4. 多平台输出：Surge / Mihomo / Quantumult X / Loon / Shadowrocket
+5. 幂等输出：规则没变时产物逐字节不变，git diff 为空
+
+用法
+----
+    python3 scripts/build.py              # 正常构建（联网拉上游）
+    python3 scripts/build.py --offline    # 只用 .cache 里的上游快照，适合本地调试
+    python3 scripts/build.py --check      # 只解析不写盘，用于自检
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+# ---------------------------------------------------------------- 路径常量
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCES_DIR = ROOT / "sources"
+CUSTOM_DIR = SOURCES_DIR / "custom"
+DIST_DIR = ROOT / "dist"
+CACHE_DIR = ROOT / ".cache"
+UPSTREAM_CACHE = CACHE_DIR / "upstream"
+CACHE_META_PATH = CACHE_DIR / "meta.json"
+BUILD_STATE_PATH = DIST_DIR / ".buildhash"
+
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 rule-hub-builder/1.0"
+)
+TIMEOUT = 25
+RETRIES = 3
+
+# ---------------------------------------------------------------- 规则类型
+
+DOMAIN_TYPES = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD", "DOMAIN-KEYWORD"}
+IP_TYPES = {"IP-CIDR", "IP-CIDR6", "GEOIP", "IP-ASN"}
+
+# 输出时的稳定排序权重（先精准、后宽泛）
+TYPE_RANK = {
+    "DOMAIN": 10,
+    "DOMAIN-SUFFIX": 20,
+    "DOMAIN-WILDCARD": 30,
+    "DOMAIN-KEYWORD": 40,
+    "IP-CIDR": 60,
+    "IP-CIDR6": 61,
+    "GEOIP": 70,
+    "IP-ASN": 71,
+    "DEST-PORT": 80,
+    "SRC-PORT": 81,
+    "PROTOCOL": 82,
+    "PROCESS-NAME": 90,
+    "USER-AGENT": 91,
+    "URL-REGEX": 92,
+}
+
+# 源文件里可能出现在「值」后面的策略名，解析时一律剥掉
+POLICY_TOKENS = {
+    "DIRECT", "REJECT", "REJECT-TINYGIF", "REJECT-DROP", "REJECT-NO-DROP",
+    "REJECT-200", "REJECT-IMG", "REJECT-VIDEO", "REJECT-DICT", "REJECT-ARRAY",
+    "PROXY", "PASS", "BLOCK",
+}
+
+# 合法修饰符，保留；其余尾部 token 视为策略名丢弃
+OPTION_TOKENS = {
+    "no-resolve", "extended-matching", "pre-matching",
+    "force-remote-dns", "dns-failed", "include-children",
+}
+
+QX_TYPE_MAP = {
+    "HOST": "DOMAIN",
+    "HOST-SUFFIX": "DOMAIN-SUFFIX",
+    "HOST-KEYWORD": "DOMAIN-KEYWORD",
+    "IP6-CIDR": "IP-CIDR6",
+    "IP-CIDR": "IP-CIDR",
+    "GEOIP": "GEOIP",
+}
+
+# 各平台能吃下的规则类型（不支持的会被跳过并写进报告，绝不硬塞）
+PLATFORM_SUPPORT = {
+    "mihomo_domain": {"DOMAIN", "DOMAIN-SUFFIX"},
+    "mihomo_classical": {
+        "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD",
+        "IP-CIDR", "IP-CIDR6", "GEOIP", "IP-ASN",
+    },
+    "quanx": {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "IP-CIDR", "IP-CIDR6", "GEOIP"},
+    "loon": {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "IP-CIDR", "IP-CIDR6", "GEOIP"},
+    "shadowrocket": {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "IP-CIDR", "IP-CIDR6", "GEOIP"},
+    "surge": set(TYPE_RANK.keys()),
+}
+
+PLATFORM_LABEL = {
+    "surge": "Surge",
+    "mihomo": "Mihomo / Clash",
+    "quanx": "Quantumult X",
+    "loon": "Loon",
+    "shadowrocket": "Shadowrocket",
+}
+
+# 域名合法性
+_LABEL = r"[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?"
+DOMAIN_RE = re.compile(rf"^(?=.{{1,253}}$)(?:{_LABEL}\.)+[a-z][a-z0-9-]{{0,61}}[a-z0-9]$")
+TLD_SUFFIX_RE = re.compile(r"^[a-z][a-z0-9-]{1,62}$")
+IPV4_CIDR_RE = re.compile(r"^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(/\d{1,2})?$")
+IPV6_CIDR_RE = re.compile(r"^[0-9a-f:]+(/\d{1,3})?$")
+
+
+class BuildError(Exception):
+    """构建致命错误：直接中止，不写任何产物。"""
+
+
+class Skip(Exception):
+    """单行规则无法处理：跳过并记录原因。"""
+
+    def __init__(self, reason: str, line: str = "") -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.line = line
+
+
+# ---------------------------------------------------------------- 日志
+
+def log(msg: str = "") -> None:
+    print(msg, flush=True)
+
+
+def warn(msg: str) -> None:
+    print(f"::warning::{msg}", flush=True)
+
+
+def fail(msg: str) -> None:
+    print(f"::error::{msg}", flush=True)
+
+
+# ---------------------------------------------------------------- 时间
+
+_TZ_OFFSETS = {"Asia/Shanghai": 8, "UTC": 0}
+
+
+def tzinfo_from_name(name: str) -> timezone:
+    hours = _TZ_OFFSETS.get(name, 8)
+    return timezone(timedelta(hours=hours))
+
+
+def now_in(name: str) -> datetime:
+    return datetime.now(tz=tzinfo_from_name(name))
+
+
+# ---------------------------------------------------------------- 极简 YAML
+
+def _strip_comment(line: str) -> str:
+    out = []
+    quote = None
+    for ch in line:
+        if quote:
+            out.append(ch)
+            if ch == quote:
+                quote = None
+            continue
+        if ch in "\"'":
+            quote = ch
+            out.append(ch)
+        elif ch == "#":
+            break
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _cast(value: str):
+    v = value.strip()
+    if v == "[]":
+        return []
+    if v == "{}":
+        return {}
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+        return v[1:-1]
+    low = v.lower()
+    if low in ("true", "yes", "on"):
+        return True
+    if low in ("false", "no", "off"):
+        return False
+    if low in ("null", "none", "~", ""):
+        return None
+    if re.fullmatch(r"-?\d+", v):
+        return int(v)
+    if re.fullmatch(r"-?\d+\.\d+", v):
+        return float(v)
+    return v
+
+
+def load_yaml(text: str) -> dict:
+    """只支持本项目 config.yaml 用到的 YAML 子集：映射 / 列表 / 标量。"""
+    rows: List[Tuple[int, str]] = []
+    for raw in text.splitlines():
+        s = _strip_comment(raw).rstrip()
+        if not s.strip():
+            continue
+        indent = len(s) - len(s.lstrip(" "))
+        rows.append((indent, s.strip()))
+
+    pos = 0
+    total = len(rows)
+
+    def parse_block(indent: int):
+        if pos < total and rows[pos][0] == indent and rows[pos][1].startswith("-"):
+            return parse_list(indent)
+        return parse_map(indent)
+
+    def parse_map(indent: int) -> dict:
+        nonlocal pos
+        out: dict = {}
+        while pos < total and rows[pos][0] == indent and not rows[pos][1].startswith("-"):
+            content = rows[pos][1]
+            if ":" not in content:
+                pos += 1
+                continue
+            key, _, rest = content.partition(":")
+            key = key.strip()
+            rest = rest.strip()
+            pos += 1
+            if rest:
+                out[key] = _cast(rest)
+            elif pos < total and rows[pos][0] > indent:
+                out[key] = parse_block(rows[pos][0])
+            else:
+                out[key] = None
+        return out
+
+    def parse_list(indent: int) -> list:
+        nonlocal pos
+        out: list = []
+        while pos < total and rows[pos][0] == indent and rows[pos][1].startswith("-"):
+            content = rows[pos][1][1:].strip()
+            pos += 1
+            if not content:
+                if pos < total and rows[pos][0] > indent:
+                    out.append(parse_block(rows[pos][0]))
+                else:
+                    out.append(None)
+                continue
+            if ":" not in content:
+                out.append(_cast(content))
+                continue
+            key, _, rest = content.partition(":")
+            key = key.strip()
+            rest = rest.strip()
+            item: dict = {}
+            if rest:
+                item[key] = _cast(rest)
+            elif pos < total and rows[pos][0] > indent:
+                item[key] = parse_block(rows[pos][0])
+            else:
+                item[key] = None
+            while pos < total and rows[pos][0] > indent and not rows[pos][1].startswith("-"):
+                k2, _, r2 = rows[pos][1].partition(":")
+                k2 = k2.strip()
+                r2 = r2.strip()
+                pos += 1
+                if r2:
+                    item[k2] = _cast(r2)
+                elif pos < total and rows[pos][0] > indent:
+                    item[k2] = parse_block(rows[pos][0])
+                else:
+                    item[k2] = None
+            out.append(item)
+        return out
+
+    result = parse_block(0)
+    if not isinstance(result, dict):
+        raise BuildError("config.yaml 顶层必须是映射（key: value）")
+    return result
+
+
+# ---------------------------------------------------------------- 网络
+
+def cache_file(url: str) -> Path:
+    return UPSTREAM_CACHE / (hashlib.sha1(url.encode("utf-8")).hexdigest() + ".txt")
+
+
+def decode_bytes(raw: bytes) -> str:
+    for enc in ("utf-8-sig", "utf-8", "gb18030"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
+
+
+def check_payload(url: str, text: str) -> None:
+    """严防把 404 页面 / HTML 当成规则解析。"""
+    if len(text.strip()) < 32:
+        raise BuildError(f"内容过短（{len(text.strip())} 字节）")
+    head = text[:4000].lower()
+    for sig in ("<!doctype html", "<html", "<head>", "<body", "<title>", "404: not found", "404 not found"):
+        if sig in head:
+            raise BuildError("返回内容疑似 HTML / 错误页")
+
+
+def fetch_text(url: str, offline: bool = False) -> Tuple[str, str]:
+    """返回 (文本, 来源标记)。来源：network / cache / cache-stale"""
+    cf = cache_file(url)
+    if offline:
+        if cf.exists():
+            return cf.read_text(encoding="utf-8"), "cache"
+        raise BuildError(f"离线模式下缺少缓存：{url}")
+
+    last_err: Optional[Exception] = None
+    for attempt in range(1, RETRIES + 1):
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": USER_AGENT, "Accept": "text/plain,*/*"},
+            )
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                status = getattr(resp, "status", 200) or 200
+                if status != 200:
+                    raise BuildError(f"HTTP {status}")
+                raw = resp.read()
+            text = decode_bytes(raw)
+            check_payload(url, text)
+            cf.parent.mkdir(parents=True, exist_ok=True)
+            cf.write_text(text, encoding="utf-8")
+            return text, "network"
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            if attempt < RETRIES:
+                time.sleep(2 * attempt)
+
+    if cf.exists():
+        warn(f"上游拉取失败，已回退本地缓存：{url} —— {last_err}")
+        return cf.read_text(encoding="utf-8"), "cache-stale"
+
+    raise BuildError(f"上游拉取失败且无可用缓存：{url} —— {last_err}")
+
+
+# ---------------------------------------------------------------- 规则模型
+
+@dataclass(frozen=True)
+class Rule:
+    type: str
+    value: str
+    opts: Tuple[str, ...] = ()
+
+    def sort_key(self):
+        return (TYPE_RANK.get(self.type, 99), self.type, self.value, self.opts)
+
+    def to_line(self, with_opts: bool = True) -> str:
+        parts = [self.type, self.value]
+        if with_opts:
+            parts.extend(self.opts)
+        return ",".join(parts)
+
+
+def valid_domain(value: str) -> bool:
+    return bool(DOMAIN_RE.match(value))
+
+
+def valid_suffix(value: str) -> bool:
+    return bool(DOMAIN_RE.match(value)) or bool(TLD_SUFFIX_RE.match(value))
+
+
+def valid_ipv4_cidr(value: str) -> bool:
+    m = IPV4_CIDR_RE.match(value)
+    if not m:
+        return False
+    for i in range(1, 5):
+        if int(m.group(i)) > 255:
+            return False
+    if m.group(5):
+        prefix = int(m.group(5)[1:])
+        if prefix > 32:
+            return False
+    return True
+
+
+def valid_ipv6_cidr(value: str) -> bool:
+    if "/" in value:
+        addr, _, prefix = value.partition("/")
+        if not prefix.isdigit() or int(prefix) > 128:
+            return False
+    else:
+        addr = value
+    if addr.count(":") < 2:
+        return False
+    if not IPV6_CIDR_RE.match(addr):
+        return False
+    return True
+
+
+def normalize_domain_token(token: str) -> Rule:
+    """把裸域名 / .域名 / +.域名 / *.域名 归一成规则。"""
+    t = token.strip().lower().rstrip(".")
+    if not t:
+        raise Skip("空域名")
+    if t.startswith("+."):
+        t = t[2:]
+        if not valid_suffix(t):
+            raise Skip(f"非法后缀 {t}")
+        return Rule("DOMAIN-SUFFIX", t)
+    if t.startswith("."):
+        t = t.lstrip(".")
+        if not valid_suffix(t):
+            raise Skip(f"非法后缀 {t}")
+        return Rule("DOMAIN-SUFFIX", t)
+    if t.startswith("*."):
+        t = t[2:]
+        if not valid_suffix(t):
+            raise Skip(f"非法后缀 {t}")
+        return Rule("DOMAIN-SUFFIX", t)
+    if "*" in t or "?" in t:
+        return Rule("DOMAIN-WILDCARD", t)
+    if not valid_domain(t):
+        raise Skip(f"非法域名 {t}")
+    return Rule("DOMAIN", t)
+
+
+def split_tokens(line: str) -> List[str]:
+    return [p.strip() for p in line.split(",")]
+
+
+def extract_opts(tokens: Sequence[str]) -> Tuple[str, ...]:
+    opts = []
+    for tok in tokens:
+        low = tok.lower()
+        if low in OPTION_TOKENS:
+            opts.append(low)
+        elif low.startswith("update-interval="):
+            opts.append(low)
+    return tuple(sorted(set(opts)))
+
+
+def parse_typed_rule(tokens: Sequence[str], line: str) -> Rule:
+    """解析 `TYPE,value[,policy][,opts]`，自动剥离尾部策略名。"""
+    raw_type = tokens[0].strip().upper()
+    rtype = QX_TYPE_MAP.get(raw_type, raw_type)
+
+    if rtype in ("AND", "OR", "NOT"):
+        raise Skip("逻辑规则仅支持 Surge，已跳过")
+
+    if rtype not in TYPE_RANK and rtype != "DOMAIN-SET":
+        raise Skip(f"未知规则类型 {raw_type}")
+
+    if len(tokens) < 2:
+        raise Skip(f"{raw_type} 缺少取值")
+
+    value = tokens[1].strip()
+    rest = list(tokens[2:])
+
+    # 尾部去掉策略名（保留合法修饰符）
+    opts = extract_opts(rest)
+
+    if rtype == "DOMAIN":
+        v = value.lower().rstrip(".")
+        if not valid_domain(v):
+            raise Skip(f"非法域名 {v}")
+        return Rule("DOMAIN", v)
+
+    if rtype == "DOMAIN-SUFFIX":
+        v = value.lower().rstrip(".").lstrip(".")
+        if not valid_suffix(v):
+            raise Skip(f"非法后缀 {v}")
+        return Rule("DOMAIN-SUFFIX", v)
+
+    if rtype == "DOMAIN-WILDCARD":
+        v = value.lower().rstrip(".")
+        if not v or " " in v:
+            raise Skip(f"非法通配 {v}")
+        return Rule("DOMAIN-WILDCARD", v)
+
+    if rtype == "DOMAIN-KEYWORD":
+        v = value.lower()
+        if not v:
+            raise Skip("空关键字")
+        return Rule("DOMAIN-KEYWORD", v)
+
+    if rtype == "IP-CIDR":
+        v = value
+        if not valid_ipv4_cidr(v):
+            raise Skip(f"非法 IPv4 段 {v}")
+        if "/" not in v:
+            v = v + "/32"
+        return Rule("IP-CIDR", v, opts)
+
+    if rtype == "IP-CIDR6":
+        v = value
+        if not valid_ipv6_cidr(v):
+            raise Skip(f"非法 IPv6 段 {v}")
+        return Rule("IP-CIDR6", v, opts)
+
+    if rtype == "GEOIP":
+        v = value.upper()
+        if not (len(v) == 2 and v.isalpha()) and v != "UNKNOWN":
+            raise Skip(f"非法 GEOIP 值 {v}")
+        return Rule("GEOIP", v, opts)
+
+    if rtype == "IP-ASN":
+        v = value.upper().replace("AS", "")
+        if not v.isdigit():
+            raise Skip(f"非法 ASN {value}")
+        return Rule("IP-ASN", v, opts)
+
+    raise Skip(f"暂不支持的规则类型 {raw_type}")
+
+
+def parse_line(line: str) -> Optional[Rule]:
+    """单行解析：自动识别多种来源格式。返回 None 表示注释/空行。"""
+    text = line.strip()
+    if not text:
+        return None
+    if text.startswith(("#", "//", ";")):
+        return None
+
+    # AdGuard / ABP：||example.com^
+    m = re.match(r"^\|\|([a-z0-9_.*-]+)\^?$", text, re.I)
+    if m:
+        return normalize_domain_token("." + m.group(1).lstrip("."))
+
+    # Hosts：0.0.0.0 example.com
+    m = re.match(r"^(?:0\.0\.0\.0|127\.0\.0\.1|::1)\s+(\S+)$", text)
+    if m:
+        host = m.group(1)
+        if host.lower() in ("localhost", "localhost.localdomain", "broadcasthost"):
+            raise Skip("hosts 本地条目，忽略")
+        return normalize_domain_token(host)
+
+    # 去掉 Clash YAML payload 的短横线
+    if text.startswith("- "):
+        text = text[4:].strip()
+    if text.startswith("*"):
+        text = text[1:].strip()
+
+    # Clash domain 写法：+.example.com
+    if text.startswith("+"):
+        return normalize_domain_token(text)
+
+    tokens = split_tokens(text)
+    if len(tokens) >= 2 and re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*", tokens[0]):
+        head = tokens[0].upper()
+        if head in QX_TYPE_MAP or head in TYPE_RANK or head in ("AND", "OR", "NOT"):
+            return parse_typed_rule(tokens, text)
+
+    # 其余当作裸域名
+    return normalize_domain_token(text)
+
+
+def parse_document(text: str, where: str) -> Tuple[List[Rule], Dict[str, int], List[str]]:
+    """解析整份上游/自定义文件，返回 (规则, 跳过统计, 跳过样例)。"""
+    rules: List[Rule] = []
+    skipped: Dict[str, int] = {}
+    samples: List[str] = []
+
+    in_payload = False
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if re.match(r"^payload\s*:", line, re.I):
+            in_payload = True
+            continue
+        if in_payload and line.startswith("- "):
+            line = line[2:].strip()
+        try:
+            rule = parse_line(line)
+        except Skip as exc:
+            skipped[exc.reason] = skipped.get(exc.reason, 0) + 1
+            if len(samples) < 8:
+                samples.append(f"{exc.reason} ⟵ {line[:70]}")
+            continue
+        except Exception as exc:  # noqa: BLE001
+            key = f"解析异常：{type(exc).__name__}"
+            skipped[key] = skipped.get(key, 0) + 1
+            if len(samples) < 8:
+                samples.append(f"{key} ⟵ {line[:70]}")
+            continue
+        if rule is not None:
+            rules.append(rule)
+
+    return rules, skipped, samples
+
+
+# ---------------------------------------------------------------- 压缩
+
+def covered_by_suffix(domain: str, suffixes: Set[str], include_self: bool = True) -> bool:
+    parts = domain.split(".")
+    start = 0 if include_self else 1
+    for i in range(start, len(parts)):
+        if ".".join(parts[i:]) in suffixes:
+            return True
+    return False
+
+
+def compress(rules: Sequence[Rule]) -> Tuple[List[Rule], int, int]:
+    """精确去重 + 父域吸收。返回 (结果, 去重数, 吸收数)。"""
+    seen: Set[Tuple[str, str, Tuple[str, ...]]] = set()
+    unique: List[Rule] = []
+    dup = 0
+    for r in rules:
+        key = (r.type, r.value, r.opts)
+        if key in seen:
+            dup += 1
+            continue
+        seen.add(key)
+        unique.append(r)
+
+    suffixes = {r.value for r in unique if r.type == "DOMAIN-SUFFIX"}
+    kept: List[Rule] = []
+    absorbed = 0
+    for r in unique:
+        if r.type == "DOMAIN" and covered_by_suffix(r.value, suffixes, include_self=True):
+            absorbed += 1
+            continue
+        if r.type == "DOMAIN-SUFFIX" and covered_by_suffix(r.value, suffixes, include_self=False):
+            absorbed += 1
+            continue
+        kept.append(r)
+
+    kept.sort(key=lambda r: r.sort_key())
+    return kept, dup, absorbed
+
+
+# ---------------------------------------------------------------- 白名单
+
+@dataclass
+class Whitelist:
+    exact: Set[str] = field(default_factory=set)
+    suffix: Set[str] = field(default_factory=set)
+
+    def __bool__(self) -> bool:
+        return bool(self.exact or self.suffix)
+
+
+def load_whitelist(path: Path) -> Tuple[Whitelist, Dict[str, int], List[str]]:
+    wl = Whitelist()
+    skipped: Dict[str, int] = {}
+    samples: List[str] = []
+    if not path.exists():
+        return wl, skipped, samples
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = _strip_comment(raw).strip()
+        if not line:
+            continue
+        try:
+            rule = normalize_domain_token(line)
+        except Skip as exc:
+            skipped[exc.reason] = skipped.get(exc.reason, 0) + 1
+            if len(samples) < 8:
+                samples.append(f"{exc.reason} ⟵ {line[:70]}")
+            continue
+        if rule.type == "DOMAIN-SUFFIX":
+            wl.suffix.add(rule.value)
+        elif rule.type == "DOMAIN":
+            wl.exact.add(rule.value)
+        else:
+            skipped["通配符白名单不支持"] = skipped.get("通配符白名单不支持", 0) + 1
+    return wl, skipped, samples
+
+
+def whitelist_covers(wl: Whitelist, domain: str) -> bool:
+    if domain in wl.exact:
+        return True
+    parts = domain.split(".")
+    for i in range(len(parts)):
+        if ".".join(parts[i:]) in wl.suffix:
+            return True
+    return False
+
+
+def strip_whitelisted(rules: Sequence[Rule], wl: Whitelist) -> Tuple[List[Rule], int]:
+    """编译期剔除：只删「被白名单完全覆盖」的拦截条目。
+
+    如果拦截规则比白名单更宽（拦 .example.com 而白名单只放 api.example.com），
+    这里刻意不删——交给运行时白名单文件在前面放行，避免把整片域放走。
+    """
+    if not wl:
+        return list(rules), 0
+    kept: List[Rule] = []
+    removed = 0
+    for r in rules:
+        if r.type in ("DOMAIN", "DOMAIN-SUFFIX") and whitelist_covers(wl, r.value):
+            removed += 1
+            continue
+        kept.append(r)
+    return kept, removed
+
+
+# ---------------------------------------------------------------- 分类构建
+
+@dataclass
+class SourceInfo:
+    url: str
+    origin: str = ""
+    parsed: int = 0
+    skipped: int = 0
+    note: str = ""
+
+
+def is_domainset_rule(rule: Rule) -> bool:
+    """能否放进 Surge DOMAIN-SET（只有纯域名能进）。
+
+    单标签后缀（如 .cn）刻意排除：DOMAIN-SET 里的 `.cn` 语义依赖实现，
+    放进 RULE-SET 写成 `DOMAIN-SUFFIX,cn` 则是百分百无歧义的合法写法。
+    """
+    if rule.type == "DOMAIN":
+        return True
+    if rule.type == "DOMAIN-SUFFIX":
+        return "." in rule.value
+    return False
+
+
+@dataclass
+class CategoryResult:
+    cid: str
+    name: str
+    policy: str
+    arg: str
+    adblock: bool
+    rules: List[Rule] = field(default_factory=list)
+    raw_total: int = 0
+    parsed_total: int = 0
+    dup: int = 0
+    absorbed: int = 0
+    wl_removed: int = 0
+    sources: List[SourceInfo] = field(default_factory=list)
+    skipped: Dict[str, int] = field(default_factory=dict)
+    samples: List[str] = field(default_factory=list)
+
+    @property
+    def domain_rules(self) -> List[Rule]:
+        return [r for r in self.rules if is_domainset_rule(r)]
+
+    @property
+    def other_rules(self) -> List[Rule]:
+        return [r for r in self.rules if not is_domainset_rule(r)]
+
+
+def merge_skips(target: Dict[str, int], extra: Dict[str, int]) -> None:
+    for k, v in extra.items():
+        target[k] = target.get(k, 0) + v
+
+
+def build_category(cat: dict, cfg: dict, wl: Whitelist, offline: bool) -> CategoryResult:
+    cid = str(cat.get("id") or "").strip()
+    if not cid:
+        raise BuildError("config.yaml 里有分类缺少 id")
+    result = CategoryResult(
+        cid=cid,
+        name=str(cat.get("name") or cid),
+        policy=str(cat.get("policy") or "DIRECT"),
+        arg=str(cat.get("arg") or ""),
+        adblock=bool(cat.get("adblock")),
+    )
+
+    # 白名单分类：直接来自 sources/whitelist.txt
+    if cid == "whitelist":
+        for d in sorted(wl.exact):
+            result.rules.append(Rule("DOMAIN", d))
+        for d in sorted(wl.suffix):
+            result.rules.append(Rule("DOMAIN-SUFFIX", d))
+        result.rules.sort(key=lambda r: r.sort_key())
+        result.raw_total = len(result.rules)
+        result.parsed_total = len(result.rules)
+        return result
+
+    collected: List[Rule] = []
+
+    for src in cat.get("sources") or []:
+        url = str(src.get("url") or "").strip()
+        if not url:
+            continue
+        info = SourceInfo(url=url)
+        try:
+            text, origin = fetch_text(url, offline=offline)
+        except BuildError as exc:
+            raise BuildError(f"[{cid}] {exc}") from exc
+        info.origin = origin
+        rules, skipped, samples = parse_document(text, url)
+        info.parsed = len(rules)
+        info.skipped = sum(skipped.values())
+        if info.parsed == 0:
+            raise BuildError(f"[{cid}] 上游解析结果为 0 条，已中止以防规则被清空：{url}")
+        result.raw_total += len(rules)
+        collected.extend(rules)
+        merge_skips(result.skipped, skipped)
+        for s in samples:
+            if len(result.samples) < 10:
+                result.samples.append(f"[{cid}] {s}")
+        result.sources.append(info)
+
+    custom_path = CUSTOM_DIR / f"{cid}.txt"
+    if custom_path.exists():
+        text = custom_path.read_text(encoding="utf-8")
+        rules, skipped, samples = parse_document(text, str(custom_path))
+        result.raw_total += len(rules)
+        collected.extend(rules)
+        merge_skips(result.skipped, skipped)
+        for s in samples:
+            if len(result.samples) < 10:
+                result.samples.append(f"[{cid}] {s}")
+        result.sources.append(
+            SourceInfo(url=f"本地 sources/custom/{cid}.txt", origin="local", parsed=len(rules),
+                       skipped=sum(skipped.values()))
+        )
+
+    result.parsed_total = len(collected)
+    kept, dup, absorbed = compress(collected)
+    result.dup = dup
+    result.absorbed = absorbed
+
+    if result.adblock:
+        kept, removed = strip_whitelisted(kept, wl)
+        result.wl_removed = removed
+
+    result.rules = kept
+    return result
+
+
+# ---------------------------------------------------------------- 输出工具
+
+def write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+
+
+def surge_domain_lines(rules: Iterable[Rule]) -> List[str]:
+    out = []
+    for r in rules:
+        if r.type == "DOMAIN":
+            out.append(r.value)
+        elif r.type == "DOMAIN-SUFFIX":
+            out.append("." + r.value)
+    return out
+
+
+def surge_rule_lines(rules: Iterable[Rule], ip_no_resolve: bool) -> List[str]:
+    out = []
+    for r in rules:
+        parts = [r.type, r.value]
+        parts.extend(r.opts)
+        if ip_no_resolve and r.type in IP_TYPES and "no-resolve" not in parts:
+            parts.append("no-resolve")
+        out.append(",".join(parts))
+    return out
+
+
+def mihomo_domain_lines(rules: Iterable[Rule]) -> List[str]:
+    out = []
+    for r in rules:
+        if r.type == "DOMAIN":
+            out.append(f'  - "{r.value}"')
+        elif r.type == "DOMAIN-SUFFIX":
+            out.append(f'  - "+.{r.value}"')
+    return out
+
+
+def mihomo_classical_lines(rules: Iterable[Rule], ip_no_resolve: bool) -> List[str]:
+    out = []
+    for r in rules:
+        parts = [r.type, r.value]
+        parts.extend(r.opts)
+        if ip_no_resolve and r.type in IP_TYPES and "no-resolve" not in parts:
+            parts.append("no-resolve")
+        out.append('  - "' + ",".join(parts) + '"')
+    return out
+
+
+def quanx_lines(rules: Iterable[Rule]) -> List[str]:
+    """QX 不支持 no-resolve，这里刻意不输出该修饰符。"""
+    rev = {
+        "DOMAIN": "HOST",
+        "DOMAIN-SUFFIX": "HOST-SUFFIX",
+        "DOMAIN-KEYWORD": "HOST-KEYWORD",
+        "IP-CIDR": "IP-CIDR",
+        "IP-CIDR6": "IP6-CIDR",
+        "GEOIP": "GEOIP",
+    }
+    out = []
+    for r in rules:
+        head = rev.get(r.type)
+        if not head:
+            continue
+        out.append(f"{head},{r.value}")
+    return out
+
+
+# ---------------------------------------------------------------- 模块
+
+def module_arg_line(cats: Sequence[CategoryResult]) -> Tuple[str, str]:
+    args = []
+    descs = []
+    for c in cats:
+        if c.arg:
+            args.append(f"{c.arg}:{c.policy}")
+            descs.append(f"{c.name}={c.arg}")
+    return ",".join(args), "；".join(descs)
+
+
+def resource_url(cfg: dict, kind: str, cid: str) -> str:
+    repo = str(cfg.get("repo") or "OWNER/REPO").strip()
+    branch = str(cfg.get("branch") or "main").strip()
+    sub = "domainset" if kind == "ds" else "ruleset"
+    return f"https://raw.githubusercontent.com/{repo}/{branch}/dist/surge/{sub}/{cid}.list"
+
+
+def split_supported(
+    rules: Sequence[Rule],
+    supported: Set[str],
+    platform: str,
+    cid: str,
+    platform_skips: Dict[str, Dict[str, int]],
+) -> List[Rule]:
+    """挑出目标平台能无损转换的规则，其余按类型记进报告。"""
+    ok: List[Rule] = []
+    dropped: Dict[str, int] = {}
+    for r in rules:
+        if r.type in supported:
+            ok.append(r)
+        else:
+            dropped[r.type] = dropped.get(r.type, 0) + 1
+    for rtype, count in dropped.items():
+        key = f"`{cid}` · {rtype} 无法无损转换"
+        platform_skips[platform][key] = platform_skips[platform].get(key, 0) + count
+    return ok
+
+
+def build_module(
+    kind: str,
+    cats: Sequence[CategoryResult],
+    cfg: dict,
+    date_str: str,
+) -> str:
+    interval = int(cfg.get("update_interval") or 86400)
+    args, args_desc = module_arg_line(cats)
+
+    names = {
+        "all": ("Rule Hub · 全量（分流 + 去广告）", "白名单 → 去广告 → 精准分流 → 宽泛兜底；不含 FINAL，不会截胡主配置。"),
+        "adblock": ("Rule Hub · 仅去广告", "白名单放行 + 去广告拦截；不含 FINAL。"),
+        "routing": ("Rule Hub · 仅分流", "AI / 流媒体 / 游戏 / Apple / 海外通用 / 国内直连；不含 FINAL。"),
+    }
+    title, desc = names[kind]
+
+    lines: List[str] = [
+        f"#!name={title}",
+        f"#!desc={desc}",
+        "#!category=分流规则",
+    ]
+    if args:
+        lines.append(f"#!arguments={args}")
+        lines.append(f"#!arguments-desc=按需改成你主配置里的策略组名。{args_desc}")
+    # 官方 #!system 只定义单值（#!system=mac），多平台必须用 requirement 表达式
+    lines.append("#!requirement=SYSTEM = 'iOS' || SYSTEM = 'macOS'")
+    lines.append(f"#!date={date_str}")
+    lines.append("")
+    lines.append("# 由 rule-hub 自动生成，请勿手改")
+    lines.append("# 优先级说明：模块 [Rule] 会被 Surge 插到主配置规则表的最顶端")
+    lines.append("")
+    lines.append("[Rule]")
+
+    sections = {
+        "whitelist": "① 个人白名单（最高优先级，防去广告误杀）",
+        "adblock": "② 去广告拦截",
+        "ai": "③ 精准分流 · AI",
+        "streaming": "③ 精准分流 · 流媒体",
+        "game": "③ 精准分流 · 游戏平台",
+        "apple": "③ 精准分流 · Apple",
+        "global": "④ 宽泛分流 · 海外通用",
+        "cn": "④ 宽泛分流 · 国内直连",
+    }
+
+    emitted = 0
+    for c in cats:
+        ds = c.domain_rules
+        rs = c.other_rules
+        if not ds and not rs:
+            continue
+        policy = "{{{" + c.arg + "}}}" if c.arg else c.policy
+        lines.append("")
+        lines.append(f"# {sections.get(c.cid, c.name)}")
+        if ds:
+            lines.append(f"DOMAIN-SET,{resource_url(cfg, 'ds', c.cid)},{policy},update-interval={interval}")
+            emitted += 1
+        if rs:
+            lines.append(f"RULE-SET,{resource_url(cfg, 'rs', c.cid)},{policy},update-interval={interval}")
+            emitted += 1
+
+    if emitted == 0:
+        lines.append("# 本次构建没有任何分类产出规则")
+
+    body = "\n".join(lines) + "\n"
+    for raw in body.splitlines():
+        if raw.strip().upper().startswith("FINAL"):
+            raise BuildError("模块里出现了 FINAL 规则，违反红线（会截胡主配置兜底）")
+    return body
+
+
+# ---------------------------------------------------------------- 报告
+
+def human_size(n: int) -> str:
+    return f"{n:,}"
+
+
+def write_report(
+    cats: Sequence[CategoryResult],
+    cfg: dict,
+    date_str: str,
+    platform_skips: Dict[str, Dict[str, int]],
+    alerts: Sequence[str],
+) -> str:
+    lines: List[str] = []
+    lines.append("# 构建报告")
+    lines.append("")
+    lines.append(f"- 构建时间：`{date_str}`")
+    lines.append(f"- 仓库：`{cfg.get('repo')}` / 分支 `{cfg.get('branch')}`")
+    lines.append(f"- 上游更新间隔：{cfg.get('update_interval')} 秒")
+    lines.append("")
+
+    total_final = sum(len(c.rules) for c in cats)
+    lines.append(f"**最终规则总数：{human_size(total_final)} 条**")
+    lines.append("")
+
+    lines.append("## 一、分类总览")
+    lines.append("")
+    lines.append("| 分类 | 默认策略 | 上游条数 | 去重 | 父域吸收 | 白名单剔除 | 域名条目 | 其它条目 | 最终 |")
+    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    for c in cats:
+        lines.append(
+            f"| {c.name} `{c.cid}` | {c.policy} | {c.raw_total} | {c.dup} | "
+            f"{c.absorbed} | {c.wl_removed} | {len(c.domain_rules)} | "
+            f"{len(c.other_rules)} | **{len(c.rules)}** |"
+        )
+    lines.append("")
+
+    lines.append("## 二、上游拉取状态")
+    lines.append("")
+    lines.append("| 分类 | 来源 | 状态 | 解析条数 | 跳过 |")
+    lines.append("|---|---|---|---:|---:|")
+    origin_label = {"network": "联网", "cache": "缓存（离线）", "cache-stale": "⚠️ 缓存（上游失败）", "local": "本地"}
+    for c in cats:
+        for s in c.sources:
+            short = s.url if len(s.url) <= 70 else s.url[:67] + "..."
+            status = origin_label.get(s.origin, s.origin)
+            lines.append(f"| {c.cid} | `{short}` | {status} | {s.parsed} | {s.skipped} |")
+    lines.append("")
+
+    lines.append("## 三、不兼容规则跳过明细")
+    lines.append("")
+    any_skip = False
+    for platform, reasons in platform_skips.items():
+        if not reasons:
+            continue
+        any_skip = True
+        lines.append(f"**{PLATFORM_LABEL.get(platform, platform)}**")
+        lines.append("")
+        for reason, count in sorted(reasons.items(), key=lambda kv: -kv[1]):
+            lines.append(f"- {reason} × {count}")
+        lines.append("")
+    if not any_skip:
+        lines.append("本次构建没有规则被跳过，所有条目均可无损转换。")
+        lines.append("")
+
+    lines.append("## 四、解析告警")
+    lines.append("")
+    if alerts:
+        for a in alerts:
+            lines.append(f"- ⚠️ {a}")
+    else:
+        lines.append("无")
+    lines.append("")
+
+    samples: List[str] = []
+    for c in cats:
+        samples.extend(c.samples)
+    if samples:
+        lines.append("## 五、被跳过行样例")
+        lines.append("")
+        for s in samples[:30]:
+            lines.append(f"- `{s}`")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- 主流程
+
+def load_config(path: Path) -> dict:
+    if not path.exists():
+        raise BuildError(f"找不到配置文件：{path}")
+    return load_yaml(path.read_text(encoding="utf-8"))
+
+
+def compute_state_hash(cats: Sequence[CategoryResult], cfg: dict) -> str:
+    digest = hashlib.sha256()
+    for c in cats:
+        digest.update(c.cid.encode("utf-8"))
+        digest.update(c.policy.encode("utf-8"))
+        for r in c.rules:
+            digest.update(("%s|%s|%s\n" % (r.type, r.value, ",".join(r.opts))).encode("utf-8"))
+    digest.update(
+        json.dumps(
+            {
+                "repo": cfg.get("repo"),
+                "branch": cfg.get("branch"),
+                "interval": cfg.get("update_interval"),
+                "ip_no_resolve": cfg.get("ip_no_resolve"),
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+    )
+    return digest.hexdigest()
+
+
+def read_previous_state() -> dict:
+    if BUILD_STATE_PATH.exists():
+        try:
+            return json.loads(BUILD_STATE_PATH.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            return {}
+    return {}
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="rule-hub 构建脚本")
+    parser.add_argument("--offline", action="store_true", help="只用本地缓存，不联网")
+    parser.add_argument("--check", action="store_true", help="只解析不写盘")
+    args = parser.parse_args(argv)
+
+    tz_name = "Asia/Shanghai"
+    try:
+        cfg_path = SOURCES_DIR / "config.yaml"
+        if not cfg_path.exists():
+            cfg_path = SOURCES_DIR / "config.json"
+        if cfg_path.suffix == ".json":
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        else:
+            cfg = load_config(cfg_path)
+    except BuildError as exc:
+        fail(str(exc))
+        return 2
+
+    tz_name = str(cfg.get("timezone") or "Asia/Shanghai")
+    repo = str(cfg.get("repo") or "OWNER/REPO").strip()
+    if "OWNER/REPO" in repo or "/" not in repo:
+        warn("config.yaml 里的 repo 还是占位符，产物里的链接需要你改成 真实 owner/repo")
+
+    cat_defs = cfg.get("categories") or []
+    if not cat_defs:
+        fail("config.yaml 里没有任何分类")
+        return 2
+
+    wl, wl_skipped, wl_samples = load_whitelist(SOURCES_DIR / "whitelist.txt")
+    log(f"白名单：精确 {len(wl.exact)} 条 / 泛域 {len(wl.suffix)} 条")
+
+    results: List[CategoryResult] = []
+    alerts: List[str] = []
+    if wl_skipped:
+        alerts.append(f"白名单里有 {sum(wl_skipped.values())} 条无法解析，已忽略")
+    alerts.extend(wl_samples[:5])
+
+    for cat in cat_defs:
+        try:
+            res = build_category(cat, cfg, wl, offline=args.offline)
+        except BuildError as exc:
+            fail(str(exc))
+            return 3
+        results.append(res)
+        log(
+            f"[{res.cid}] 原始 {res.raw_total} → 去重 -{res.dup} → 父域吸收 -{res.absorbed} "
+            f"→ 白名单 -{res.wl_removed} → 最终 {len(res.rules)}"
+        )
+
+    # 数量暴跌熔断（仅在联网模式且有历史记录时生效）
+    if not args.offline and CACHE_META_PATH.exists():
+        try:
+            old_counts = json.loads(CACHE_META_PATH.read_text(encoding="utf-8")).get("counts", {})
+        except (json.JSONDecodeError, OSError):
+            old_counts = {}
+        ratio = float(cfg.get("shrink_guard_ratio") or 0.3)
+        for res in results:
+            for sinfo in res.sources:
+                old = old_counts.get(sinfo.url)
+                if old and sinfo.parsed < max(3, int(old * ratio)):
+                    fail(
+                        f"[{res.cid}] 上游条数暴跌：{old} → {sinfo.parsed}（阈值 {ratio:.0%}），"
+                        f"已中止以防误删规则：{sinfo.url}"
+                    )
+                    return 4
+
+    state_hash = compute_state_hash(results, cfg)
+
+    prev = read_previous_state()
+    if prev.get("hash") == state_hash and prev.get("date"):
+        date_str = str(prev["date"])
+        log("规则内容与上次完全一致，沿用上次构建时间戳（保证 git diff 为空）")
+    else:
+        date_str = now_in(tz_name).strftime("%Y-%m-%d %H:%M (%z)")
+
+    if args.check:
+        log("--check 模式：解析完成，不写盘")
+        return 0
+
+    # ---------- 清理旧产物（只清 dist，不碰 sources/scripts）
+    for sub in ("surge", "mihomo", "quanx", "loon", "shadowrocket"):
+        target = DIST_DIR / sub
+        if target.exists():
+            for p in sorted(target.rglob("*"), reverse=True):
+                if p.is_file():
+                    p.unlink()
+    for f in ("LINKS.md", "build-report.md"):
+        p = DIST_DIR / f
+        if p.exists():
+            p.unlink()
+
+    ip_no_resolve = bool(cfg.get("ip_no_resolve", True))
+    platform_skips: Dict[str, Dict[str, int]] = {
+        "surge": {}, "mihomo": {}, "quanx": {}, "loon": {}, "shadowrocket": {}
+    }
+
+    # ---------- Surge
+    for c in results:
+        ds = c.domain_rules
+        rs = c.other_rules
+        if ds:
+            body = [
+                f"# rule-hub · {c.name} · DOMAIN-SET（纯域名）",
+                "# 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/",
+                f"# 条目数：{len(ds)}",
+                "",
+            ]
+            body.extend(surge_domain_lines(ds))
+            write_text(DIST_DIR / "surge" / "domainset" / f"{c.cid}.list", "\n".join(body) + "\n")
+        if rs:
+            body = [
+                f"# rule-hub · {c.name} · RULE-SET",
+                "# 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/",
+                f"# 条目数：{len(rs)}",
+                "",
+            ]
+            body.extend(surge_rule_lines(rs, ip_no_resolve))
+            write_text(DIST_DIR / "surge" / "ruleset" / f"{c.cid}.list", "\n".join(body) + "\n")
+
+    # ---------- 模块
+    def pick(kind: str) -> List[CategoryResult]:
+        if kind == "all":
+            return results
+        if kind == "adblock":
+            return [c for c in results if c.cid in ("whitelist", "adblock")]
+        return [c for c in results if c.cid not in ("whitelist", "adblock")]
+
+    for kind, fname in (("all", "all-in-one.sgmodule"), ("adblock", "adblock-only.sgmodule"), ("routing", "routing-only.sgmodule")):
+        subset = pick(kind)
+        content = build_module(kind, subset, cfg, date_str)
+        write_text(DIST_DIR / "surge" / fname, content)
+
+    # ---------- Mihomo
+    providers: List[str] = []
+    for c in results:
+        ds = c.domain_rules
+        rs = c.other_rules
+        if ds:
+            body = [
+                f"# rule-hub · {c.name} · behavior: domain",
+                "# 自动生成，请勿手改",
+                "payload:",
+            ]
+            body.extend(mihomo_domain_lines(ds))
+            write_text(DIST_DIR / "mihomo" / "domain" / f"{c.cid}.yaml", "\n".join(body) + "\n")
+            providers.append(
+                f'  - name: "rh-{c.cid}"\n'
+                f'    type: http\n'
+                f'    behavior: domain\n'
+                f'    format: yaml\n'
+                f'    url: "{resource_url_mihomo(cfg, "domain", c.cid)}"\n'
+                f'    path: "./ruleset/rh-{c.cid}.yaml"\n'
+                f'    interval: 86400'
+            )
+        if rs:
+            supported = split_supported(
+                rs, PLATFORM_SUPPORT["mihomo_classical"], "mihomo", c.cid, platform_skips
+            )
+            if supported:
+                body = [
+                    f"# rule-hub · {c.name} · behavior: classical",
+                    "# 自动生成，请勿手改",
+                    "payload:",
+                ]
+                body.extend(mihomo_classical_lines(supported, ip_no_resolve))
+                write_text(DIST_DIR / "mihomo" / "classical" / f"{c.cid}.yaml", "\n".join(body) + "\n")
+                providers.append(
+                    f'  - name: "rh-{c.cid}-classical"\n'
+                    f'    type: http\n'
+                    f'    behavior: classical\n'
+                    f'    format: yaml\n'
+                    f'    url: "{resource_url_mihomo(cfg, "classical", c.cid)}"\n'
+                    f'    path: "./ruleset/rh-{c.cid}-classical.yaml"\n'
+                    f'    interval: 86400'
+                )
+
+    if providers:
+        header = [
+            "# rule-hub · Mihomo rule-providers 片段",
+            "# 用法：把下面内容合并进你的 config.yaml 的 rule-providers: 下",
+            "",
+            "rule-providers:",
+        ]
+        write_text(DIST_DIR / "mihomo" / "rule-providers.yaml", "\n".join(header + providers) + "\n")
+
+    # ---------- Quantumult X
+    for c in results:
+        supported = split_supported(
+            c.rules, PLATFORM_SUPPORT["quanx"], "quanx", c.cid, platform_skips
+        )
+        if not supported:
+            continue
+        body = [
+            f"# rule-hub · {c.name} · Quantumult X filter",
+            "# 自动生成，请勿手改",
+            "# 注意：QX 不支持 no-resolve，此处已剥离；HOST=DOMAIN, HOST-SUFFIX=DOMAIN-SUFFIX, IP6-CIDR=IP-CIDR6",
+            "",
+        ]
+        body.extend(quanx_lines(supported))
+        write_text(DIST_DIR / "quanx" / f"{c.cid}.list", "\n".join(body) + "\n")
+
+    # ---------- Loon / Shadowrocket
+    for platform in ("loon", "shadowrocket"):
+        for c in results:
+            supported = split_supported(
+                c.rules, PLATFORM_SUPPORT[platform], platform, c.cid, platform_skips
+            )
+            if not supported:
+                continue
+            body = [
+                f"# rule-hub · {c.name} · {PLATFORM_LABEL[platform]}",
+                "# 自动生成，请勿手改",
+                "",
+            ]
+            body.extend(surge_rule_lines(supported, ip_no_resolve))
+            write_text(DIST_DIR / platform / f"{c.cid}.list", "\n".join(body) + "\n")
+
+    # ---------- LINKS.md
+    write_text(DIST_DIR / "LINKS.md", build_links(cfg, results, date_str))
+
+    # ---------- 报告
+    write_text(
+        DIST_DIR / "build-report.md",
+        write_report(results, cfg, date_str, platform_skips, alerts),
+    )
+
+    # ---------- 状态文件
+    final_total = sum(len(c.rules) for c in results)
+    write_text(
+        BUILD_STATE_PATH,
+        json.dumps(
+            {"hash": state_hash, "date": date_str, "total": final_total},
+            ensure_ascii=False,
+            indent=2,
+        ) + "\n",
+    )
+
+    CACHE_META_PATH.parent.mkdir(parents=True, exist_ok=True)
+    counts: Dict[str, int] = {}
+    for c in results:
+        for s in c.sources:
+            if s.origin != "local":
+                counts[s.url] = s.parsed
+    write_text(
+        CACHE_META_PATH,
+        json.dumps({"counts": counts, "date": date_str}, ensure_ascii=False, indent=2) + "\n",
+    )
+
+    total = sum(len(c.rules) for c in results)
+    log("")
+    log(f"构建完成：{len(results)} 个分类 / {human_size(total)} 条规则 / 时间戳 {date_str}")
+    log(f"产物目录：{DIST_DIR}")
+    return 0
+
+
+def resource_url_mihomo(cfg: dict, kind: str, cid: str) -> str:
+    repo = str(cfg.get("repo") or "OWNER/REPO").strip()
+    branch = str(cfg.get("branch") or "main").strip()
+    return f"https://raw.githubusercontent.com/{repo}/{branch}/dist/mihomo/{kind}/{cid}.yaml"
+
+
+def build_links(cfg: dict, results: Sequence[CategoryResult], date_str: str) -> str:
+    repo = str(cfg.get("repo") or "OWNER/REPO").strip()
+    branch = str(cfg.get("branch") or "main").strip()
+    base = f"https://raw.githubusercontent.com/{repo}/{branch}"
+
+    lines: List[str] = [
+        "# 订阅直链总表",
+        "",
+        f"- 生成时间：`{date_str}`",
+        f"- 仓库：`{repo}`（分支 `{branch}`）",
+        "- 所有链接均为 GitHub Raw 直链，不需要 token",
+        "",
+        "## Surge 模块（推荐：只订阅这一个）",
+        "",
+        "| 用途 | 链接 |",
+        "|---|---|",
+        f"| 全量（分流 + 去广告） | `{base}/dist/surge/all-in-one.sgmodule` |",
+        f"| 仅去广告 | `{base}/dist/surge/adblock-only.sgmodule` |",
+        f"| 仅分流 | `{base}/dist/surge/routing-only.sgmodule` |",
+        "",
+        "## Surge 规则集（仅在你不使用模块、要手写引用时才需要）",
+        "",
+        "| 分类 | DOMAIN-SET | RULE-SET |",
+        "|---|---|---|",
+    ]
+    for c in results:
+        ds = f"`{base}/dist/surge/domainset/{c.cid}.list`" if c.domain_rules else "—"
+        rs = f"`{base}/dist/surge/ruleset/{c.cid}.list`" if c.other_rules else "—"
+        lines.append(f"| {c.name} | {ds} | {rs} |")
+
+    lines.extend(["", "## Mihomo / Clash rule-providers", ""])
+    lines.append("```yaml")
+    lines.append("rule-providers:")
+    for c in results:
+        if c.domain_rules:
+            lines.append(f'  rh-{c.cid}: {{ type: http, behavior: domain, format: yaml, interval: 86400,')
+            lines.append(f'    url: "{base}/dist/mihomo/domain/{c.cid}.yaml", path: ./ruleset/rh-{c.cid}.yaml }}')
+        if c.other_rules:
+            lines.append(f'  rh-{c.cid}-classical: {{ type: http, behavior: classical, format: yaml, interval: 86400,')
+            lines.append(f'    url: "{base}/dist/mihomo/classical/{c.cid}.yaml", path: ./ruleset/rh-{c.cid}-classical.yaml }}')
+    lines.append("```")
+
+    lines.extend(["", "## Quantumult X", "", "| 分类 | 链接 |", "|---|---|"])
+    for c in results:
+        if c.rules:
+            lines.append(f"| {c.name} | `{base}/dist/quanx/{c.cid}.list` |")
+
+    lines.extend(["", "## Loon", "", "| 分类 | 链接 |", "|---|---|"])
+    for c in results:
+        if c.rules:
+            lines.append(f"| {c.name} | `{base}/dist/loon/{c.cid}.list` |")
+
+    lines.extend(["", "## Shadowrocket", "", "| 分类 | 链接 |", "|---|---|"])
+    for c in results:
+        if c.rules:
+            lines.append(f"| {c.name} | `{base}/dist/shadowrocket/{c.cid}.list` |")
+
+    lines.append("")
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except BuildError as exc:
+        fail(str(exc))
+        sys.exit(2)

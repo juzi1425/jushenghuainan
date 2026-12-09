@@ -1,0 +1,138 @@
+# ============================================================
+# rule-hub 唯一配置入口
+# 只改这个文件，就能调整：仓库地址、分类、上游来源、默认策略
+# ============================================================
+
+# 【必改】你的 GitHub 仓库，格式 owner/repo（全小写，不含空格）
+# build.py 会用它拼出所有 Raw 链接，改这一行 = 全站链接更新
+repo: "OWNER/REPO"
+
+# 分支名，默认 main
+branch: "main"
+
+# 构建时间戳使用的时区
+timezone: "Asia/Shanghai"
+
+# 远程规则集在客户端里的重新下载间隔（秒），86400 = 1 天
+update_interval: 86400
+
+# 所有 IP 类规则默认补 no-resolve（Surge / Loon / 小火箭生效；QX 会自动剥掉）
+ip_no_resolve: true
+
+# 单次构建允许的上游规则数跌幅比例，低于此比例视为上游异常并中止构建
+# 0.3 表示「新数量 < 上次成功数量的 30%」就判定异常
+shrink_guard_ratio: 0.3
+
+# ------------------------------------------------------------
+# 分类定义
+# 顺序 = 模块里的引用顺序 = 优先级顺序（自上而下，先精准后宽泛）
+#   id           分类标识，同时决定产物文件名与 sources/custom/<id>.txt
+#   name         中文名，写进报告与注释
+#   policy       默认策略名（写进模块的默认值，可被 Surge 里的 #!arguments 覆盖）
+#   arg          #!arguments 的参数名，留空则不做参数化（硬编码 policy）
+#   adblock      true 表示这是去广告分类，参与白名单编译期剔除
+#   source_kind  上游来源类型，见下方 sources 的 format
+# ------------------------------------------------------------
+
+categories:
+  # ① 白名单：最高优先级，运行时兜底放行
+  - id: whitelist
+    name: 个人白名单
+    policy: DIRECT
+    arg: whitelist_policy
+    adblock: false
+    sources: []
+
+  # ② 去广告：白名单剔除 + 上游双库 + 个人补充
+  - id: adblock
+    name: 去广告拦截
+    policy: REJECT
+    arg: adblock_policy
+    adblock: true
+    sources:
+      - url: "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge.list"
+        format: surge-domainset
+      - url: "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/anti-ad-surge2.txt"
+        format: surge-domainset
+
+  # ③ AI 服务
+  - id: ai
+    name: AI 服务
+    policy: Proxy
+    arg: ai_policy
+    adblock: false
+    sources:
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/OpenAI/OpenAI.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Anthropic/Anthropic.list"
+        format: surge-ruleset
+
+  # ④ 流媒体
+  - id: streaming
+    name: 海外流媒体
+    policy: Proxy
+    arg: streaming_policy
+    adblock: false
+    sources:
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/YouTube/YouTube.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Netflix/Netflix.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Spotify/Spotify.list"
+        format: surge-ruleset
+
+  # ⑤ 游戏平台
+  - id: game
+    name: 游戏平台
+    policy: Proxy
+    arg: game_policy
+    adblock: false
+    sources:
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Steam/Steam.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Supercell/Supercell.list"
+        format: surge-ruleset
+
+  # ⑥ Apple（必须早于 global/cn，避免被宽泛规则抢走）
+  - id: apple
+    name: Apple 服务
+    policy: DIRECT
+    arg: apple_policy
+    adblock: false
+    sources:
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Apple/Apple_Domain.list"
+        format: surge-domainset
+
+  # ⑦ 海外通用
+  - id: global
+    name: 海外通用
+    policy: Proxy
+    arg: global_policy
+    adblock: false
+    sources:
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Google/Google.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Bing/Bing.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Telegram/Telegram.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Twitter/Twitter.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Facebook/Facebook.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Instagram/Instagram.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Discord/Discord.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/GitHub/GitHub.list"
+        format: surge-ruleset
+
+  # ⑧ 国内直连（放最后，宽泛兜底）
+  - id: cn
+    name: 国内直连
+    policy: DIRECT
+    arg: cn_policy
+    adblock: false
+    sources:
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/China/China_Domain.list"
+        format: surge-domainset
