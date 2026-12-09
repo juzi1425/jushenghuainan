@@ -1,0 +1,93 @@
+name: Update Rules
+
+on:
+  # 每天 UTC 20:17（北京时间 04:17）运行，错开整点高峰
+  schedule:
+    - cron: "17 20 * * *"
+  # 网页端一键手动运行
+  workflow_dispatch:
+  # 只在「人工维护区」变化时触发；绝不监听 dist/**，否则自动提交会无限循环
+  push:
+    branches: [main]
+    paths:
+      - "sources/**"
+      - "scripts/**"
+      - ".github/workflows/update-rules.yml"
+
+# 需要写权限才能把产物 push 回仓库
+permissions:
+  contents: write
+
+# 同一时间只跑一个构建，新的顶掉旧的
+concurrency:
+  group: update-rules
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 上游快照缓存：上游挂掉时 build.py 会回退到这里，避免规则被清空
+      - name: 恢复上游缓存
+        uses: actions/cache@v4
+        with:
+          path: .cache/upstream
+          key: rule-hub-upstream-${{ github.run_id }}
+          restore-keys: |
+            rule-hub-upstream-
+
+      - name: 构建规则
+        run: python3 scripts/build.py
+
+      - name: 产物自检
+        run: |
+          set -e
+          echo "=== dist 概览 ==="
+          find dist -type f | sort
+          echo "=== 红线①：模块里不得出现 FINAL ==="
+          if grep -rn "^FINAL" dist/surge/*.sgmodule; then
+            echo "::error::模块里出现了 FINAL，会截胡主配置兜底，已中止"
+            exit 1
+          fi
+          echo "=== 红线②：DOMAIN-SET 里不得出现类型前缀 ==="
+          if grep -rn "^DOMAIN" dist/surge/domainset/ 2>/dev/null; then
+            echo "::error::DOMAIN-SET 文件里混入了规则行"
+            exit 1
+          fi
+          echo "=== 红线③：不得有空产物 ==="
+          test -s dist/surge/all-in-one.sgmodule
+          test -s dist/build-report.md
+          echo "全部通过"
+
+      - name: 提交变更
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add dist .cache/meta.json
+
+          if git diff --cached --quiet; then
+            echo "规则无实质变化，跳过提交"
+            exit 0
+          fi
+
+          TOTAL=$(python3 -c "import json;print(json.load(open('dist/.buildhash'))['total'])")
+          BJTIME=$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')
+          FILES=$(git diff --cached --name-only | wc -l)
+
+          git commit -m "chore(rules): 自动更新规则 ${TOTAL} 条 · 北京时间 ${BJTIME}" \
+                     -m "变更文件 ${FILES} 个；详细统计见 dist/build-report.md"
+          git push
