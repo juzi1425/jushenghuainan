@@ -67,6 +67,16 @@ categories:
     adblock: false
     sources: []
 
+  # ①.5 STUN 拦截：必须排在「国内直连」之前
+  # 否则 stun.miwifi.com / stun.chat.bilibili.com 会被 China_Domain 的
+  # .miwifi.com / .bilibili.com 抢先命中成 DIRECT，等于没拦
+  - id: stun
+    name: STUN 拦截（防 WebRTC 泄露）
+    policy: REJECT
+    arg: stun_policy
+    adblock: false
+    sources: []
+
   # ② 去广告：白名单剔除 + 上游双库 + 个人补充
   - id: adblock
     name: 去广告拦截

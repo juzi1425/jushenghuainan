@@ -890,7 +890,8 @@ def category_provenance(c: CategoryResult, cfg: dict, date_str: str) -> List[str
             f"# 来源：{repo}（{upstream_license(reg, repo)}）· {MODIFY_NOTE} · 修改日期 {date_str}"
         )
     if any(s.origin == "local" for s in c.sources) or not category_repos(c):
-        lines.append(f"# 来源：本仓库自建 sources/custom/{c.cid}.txt · 修改日期 {date_str}")
+        local_path = "sources/whitelist.txt" if c.cid == "whitelist" else f"sources/custom/{c.cid}.txt"
+        lines.append(f"# 来源：本仓库自建 {local_path} · 修改日期 {date_str}")
     return lines
 
 
@@ -1155,6 +1156,7 @@ def build_module(
 
     sections = {
         "whitelist": "① 个人白名单（最高优先级，防去广告误杀）",
+        "stun": "①.5 STUN 拦截（防 WebRTC 泄露，必须早于国内直连）",
         "adblock": "② 去广告拦截",
         "ai": "③ 精准分流 · AI",
         "streaming": "③ 精准分流 · 流媒体",
