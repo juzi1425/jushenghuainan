@@ -744,6 +744,8 @@ class CategoryResult:
     sources: List[SourceInfo] = field(default_factory=list)
     skipped: Dict[str, int] = field(default_factory=dict)
     samples: List[str] = field(default_factory=list)
+    guarded: List[Tuple[str, str]] = field(default_factory=list)
+    cross_dup: int = 0
 
     @property
     def domain_rules(self) -> List[Rule]:
@@ -757,6 +759,73 @@ class CategoryResult:
 def merge_skips(target: Dict[str, int], extra: Dict[str, int]) -> None:
     for k, v in extra.items():
         target[k] = target.get(k, 0) + v
+
+
+def apply_protect(
+    rules: Sequence[Rule], protected: Sequence[str]
+) -> Tuple[List[Rule], List[Tuple[str, str]]]:
+    """受保护域名守卫。
+
+    如果上游规则集里出现了能整体覆盖受保护域名的拦截规则（例如
+    DOMAIN-SUFFIX,miwifi.com 会连带封掉 stun.miwifi.com 所在整域），
+    就把那条宽泛规则剔掉，而不是让它把整片域一起打死。
+
+    必须在 compress() **之前** 调用：否则父域压缩会先把精确条目吸收掉，
+    再删掉宽泛规则，结果是两条都没了。
+    """
+    if not protected:
+        return list(rules), []
+
+    dangerous: Dict[str, str] = {}
+    for raw in protected:
+        domain = str(raw).strip().lower().lstrip(".")
+        if not domain:
+            continue
+        parts = domain.split(".")
+        for i in range(len(parts)):
+            dangerous.setdefault(".".join(parts[i:]), domain)
+
+    kept: List[Rule] = []
+    hits: List[Tuple[str, str]] = []
+    for r in rules:
+        if r.type in ("DOMAIN", "DOMAIN-SUFFIX") and r.value in dangerous:
+            hits.append((f"{r.type},{r.value}", dangerous[r.value]))
+            continue
+        kept.append(r)
+    return kept, hits
+
+
+def dedupe_across_categories(results: List[CategoryResult]) -> int:
+    """按分类优先级，把被前面分类完全覆盖的条目从后面的分类里剔掉。
+
+    只处理 DOMAIN / DOMAIN-SUFFIX；被前面覆盖的条目在运行时永远匹配不到，
+    删掉不改变任何行为，只是让表更小、语义更干净。
+    """
+    seen_dom: Set[str] = set()
+    seen_suf: Set[str] = set()
+    total = 0
+    for res in results:
+        kept: List[Rule] = []
+        removed = 0
+        for rule in res.rules:
+            covered = False
+            if rule.type == "DOMAIN":
+                covered = rule.value in seen_dom or covered_by_suffix(rule.value, seen_suf)
+            elif rule.type == "DOMAIN-SUFFIX":
+                covered = covered_by_suffix(rule.value, seen_suf)
+            if covered:
+                removed += 1
+                continue
+            kept.append(rule)
+        res.rules = kept
+        res.cross_dup = removed
+        total += removed
+        for rule in kept:
+            if rule.type == "DOMAIN":
+                seen_dom.add(rule.value)
+            elif rule.type == "DOMAIN-SUFFIX":
+                seen_suf.add(rule.value)
+    return total
 
 
 def build_category(cat: dict, cfg: dict, wl: Whitelist, offline: bool) -> CategoryResult:
@@ -834,6 +903,17 @@ def build_category(cat: dict, cfg: dict, wl: Whitelist, offline: bool) -> Catego
         )
 
     result.parsed_total = len(collected)
+
+    # ① 先过受保护域名守卫（必须在压缩前）
+    #    只在「拦截类」分类上生效：放行/代理类里的同名规则是无害的，
+    #    删了反而丢直连，等于帮倒忙。
+    protected = [str(x) for x in (cfg.get("protect") or [])]
+    is_blocking = result.adblock or result.policy.upper().startswith("REJECT")
+    if is_blocking:
+        collected, guarded = apply_protect(collected, protected)
+        result.guarded = guarded
+
+    # ② 再去重 + 父域吸收
     kept, dup, absorbed = compress(collected)
     result.dup = dup
     result.absorbed = absorbed
@@ -1229,12 +1309,12 @@ def write_report(
 
     lines.append("## 一、分类总览")
     lines.append("")
-    lines.append("| 分类 | 默认策略 | 上游条数 | 去重 | 父域吸收 | 白名单剔除 | 域名条目 | 其它条目 | 最终 |")
-    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    lines.append("| 分类 | 默认策略 | 上游条数 | 去重 | 父域吸收 | 白名单剔除 | 跨分类 | 域名条目 | 其它条目 | 最终 |")
+    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     for c in cats:
         lines.append(
             f"| {c.name} `{c.cid}` | {c.policy} | {c.raw_total} | {c.dup} | "
-            f"{c.absorbed} | {c.wl_removed} | {len(c.domain_rules)} | "
+            f"{c.absorbed} | {c.wl_removed} | {c.cross_dup} | {len(c.domain_rules)} | "
             f"{len(c.other_rules)} | **{len(c.rules)}** |"
         )
     lines.append("")
@@ -1376,6 +1456,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             f"[{res.cid}] 原始 {res.raw_total} → 去重 -{res.dup} → 父域吸收 -{res.absorbed} "
             f"→ 白名单 -{res.wl_removed} → 最终 {len(res.rules)}"
         )
+        for rule_desc, protected_domain in res.guarded:
+            msg = (
+                f"[{res.cid}] 受保护域名守卫：上游规则 {rule_desc} 会整体封掉 "
+                f"{protected_domain}，已自动剔除"
+            )
+            warn(msg)
+            alerts.append(msg)
+
+    # 跨分类去重（可选）：把被前面分类完全覆盖的条目从后面的分类里剔掉
+    if bool(cfg.get("dedupe_across_categories", False)):
+        removed = dedupe_across_categories(results)
+        if removed:
+            msg = f"跨分类去重：剔除 {removed} 条被前面分类完全覆盖的规则（行为无变化）"
+            log(msg)
+            alerts.append(msg)
 
     # 数量暴跌熔断（仅在联网模式且有历史记录时生效）
     if not args.offline and CACHE_META_PATH.exists():
