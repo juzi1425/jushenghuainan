@@ -1,0 +1,4 @@
+# rule-hub · 国内直连 · behavior: classical
+# 自动生成，请勿手改
+payload:
+  - "DOMAIN-SUFFIX,cn"

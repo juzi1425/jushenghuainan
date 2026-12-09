@@ -1,0 +1,8 @@
+# rule-hub · AI 服务 · RULE-SET
+# 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/
+# 条目数：4
+
+DOMAIN-KEYWORD,openai
+IP-CIDR,24.199.123.28/32,no-resolve
+IP-CIDR,64.23.132.171/32,no-resolve
+IP-ASN,20473,no-resolve

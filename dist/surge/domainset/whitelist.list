@@ -1,0 +1,10 @@
+# rule-hub · 个人白名单 · DOMAIN-SET（纯域名）
+# 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/
+# 条目数：6
+
+.activity.windows.com
+.cnzz.com
+.cnzz.net
+.mmstat.com
+.pinyin.sogou.com
+.shouji.sogou.com

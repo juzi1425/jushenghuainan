@@ -1,0 +1,5 @@
+# rule-hub · 去广告拦截 · behavior: classical
+# 自动生成，请勿手改
+payload:
+  - "DOMAIN-KEYWORD,-ad-sign"
+  - "DOMAIN-KEYWORD,orange-sign"

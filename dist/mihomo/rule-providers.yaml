@@ -1,0 +1,102 @@
+# rule-hub · Mihomo rule-providers 片段
+# 用法：把下面内容合并进你的 config.yaml 的 rule-providers: 下
+
+rule-providers:
+  - name: "rh-whitelist"
+    type: http
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/domain/whitelist.yaml"
+    path: "./ruleset/rh-whitelist.yaml"
+    interval: 86400
+  - name: "rh-adblock"
+    type: http
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/domain/adblock.yaml"
+    path: "./ruleset/rh-adblock.yaml"
+    interval: 86400
+  - name: "rh-adblock-classical"
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/classical/adblock.yaml"
+    path: "./ruleset/rh-adblock-classical.yaml"
+    interval: 86400
+  - name: "rh-ai"
+    type: http
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/domain/ai.yaml"
+    path: "./ruleset/rh-ai.yaml"
+    interval: 86400
+  - name: "rh-ai-classical"
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/classical/ai.yaml"
+    path: "./ruleset/rh-ai-classical.yaml"
+    interval: 86400
+  - name: "rh-streaming"
+    type: http
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/domain/streaming.yaml"
+    path: "./ruleset/rh-streaming.yaml"
+    interval: 86400
+  - name: "rh-streaming-classical"
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/classical/streaming.yaml"
+    path: "./ruleset/rh-streaming-classical.yaml"
+    interval: 86400
+  - name: "rh-game"
+    type: http
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/domain/game.yaml"
+    path: "./ruleset/rh-game.yaml"
+    interval: 86400
+  - name: "rh-game-classical"
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/classical/game.yaml"
+    path: "./ruleset/rh-game-classical.yaml"
+    interval: 86400
+  - name: "rh-apple"
+    type: http
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/domain/apple.yaml"
+    path: "./ruleset/rh-apple.yaml"
+    interval: 86400
+  - name: "rh-global"
+    type: http
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/domain/global.yaml"
+    path: "./ruleset/rh-global.yaml"
+    interval: 86400
+  - name: "rh-global-classical"
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/classical/global.yaml"
+    path: "./ruleset/rh-global-classical.yaml"
+    interval: 86400
+  - name: "rh-cn"
+    type: http
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/domain/cn.yaml"
+    path: "./ruleset/rh-cn.yaml"
+    interval: 86400
+  - name: "rh-cn-classical"
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/OWNER/REPO/main/dist/mihomo/classical/cn.yaml"
+    path: "./ruleset/rh-cn-classical.yaml"
+    interval: 86400

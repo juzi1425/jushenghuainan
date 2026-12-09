@@ -1,0 +1,7 @@
+# rule-hub · 去广告拦截 · RULE-SET
+# 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/
+# 条目数：3
+
+DOMAIN-WILDCARD,ads*.zijieapi.com
+DOMAIN-KEYWORD,-ad-sign
+DOMAIN-KEYWORD,orange-sign
