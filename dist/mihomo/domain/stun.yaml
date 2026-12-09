@@ -1,6 +1,0 @@
-# rule-hub · STUN 拦截（防 WebRTC 泄露） · behavior: domain
-# 自动生成，请勿手改
-# 来源：本仓库自建 sources/custom/stun.txt · 修改日期 2026-12-10 01:22 (+0800)
-payload:
-  - "stun.chat.bilibili.com"
-  - "stun.miwifi.com"

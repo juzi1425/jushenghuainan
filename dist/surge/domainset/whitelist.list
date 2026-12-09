@@ -1,7 +1,7 @@
 # rule-hub · 个人白名单 · DOMAIN-SET（纯域名）
 # 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/
 # 条目数：6
-# 来源：本仓库自建 sources/whitelist.txt · 修改日期 2026-12-10 01:22 (+0800)
+# 来源：本仓库自建 sources/whitelist.txt · 修改日期 2026-12-10 02:02 (+0800)
 
 .activity.windows.com
 .cnzz.com
