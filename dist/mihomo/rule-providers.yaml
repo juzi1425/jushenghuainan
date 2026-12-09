@@ -9,6 +9,13 @@ rule-providers:
     url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/domain/whitelist.yaml"
     path: "./ruleset/rh-whitelist.yaml"
     interval: 86400
+  - name: "rh-stun"
+    type: http
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/domain/stun.yaml"
+    path: "./ruleset/rh-stun.yaml"
+    interval: 86400
   - name: "rh-adblock"
     type: http
     behavior: domain

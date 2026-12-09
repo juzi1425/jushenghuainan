@@ -1,8 +1,8 @@
 # rule-hub · 去广告拦截 · behavior: domain
 # 自动生成，请勿手改
-# 来源：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 00:55 (+0800)
-# 来源：privacy-protection-tools/anti-AD（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 00:55 (+0800)
-# 来源：本仓库自建 sources/custom/adblock.txt · 修改日期 2026-12-10 00:55 (+0800)
+# 来源：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 01:22 (+0800)
+# 来源：privacy-protection-tools/anti-AD（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 01:22 (+0800)
+# 来源：本仓库自建 sources/custom/adblock.txt · 修改日期 2026-12-10 01:22 (+0800)
 payload:
   - "api5-normal-sinfonlineb.fqnovel.com"
   - "i.snssdk.com"

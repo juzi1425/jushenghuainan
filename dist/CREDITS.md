@@ -3,7 +3,7 @@
 > 本文件由 `scripts/build.py` **自动生成，请勿手改**。
 > 新增上游时，请同时在 `sources/config.yaml` 的 `upstreams:` 里补一条元信息。
 
-构建时间：`2026-12-10 00:55 (+0800)`
+构建时间：`2026-12-10 01:22 (+0800)`
 
 本仓库不生产规则内容，只做**聚合、清洗与格式转换**。
 以下上游的版权归各自作者所有，本仓库按各自许可证分发其衍生规则集。
@@ -21,6 +21,7 @@
 | 分类 | 产物前缀 | 血缘 | 适用许可证 |
 |---|---|---|---|
 | 个人白名单 | `whitelist` | 本仓库自建 | GPL-3.0 |
+| STUN 拦截（防 WebRTC 泄露） | `stun` | 本仓库自建 | GPL-3.0 |
 | 去广告拦截 | `adblock` | AWAvenue-Ads-Rule（GPL-3.0） + anti-AD（MIT） | GPL-3.0 |
 | AI 服务 | `ai` | ios_rule_script（GPL-2.0） | GPL-2.0 |
 | 海外流媒体 | `streaming` | ios_rule_script（GPL-2.0） | GPL-2.0 |

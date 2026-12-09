@@ -1,16 +1,17 @@
 # 构建报告
 
-- 构建时间：`2026-12-10 00:55 (+0800)`
+- 构建时间：`2026-12-10 01:22 (+0800)`
 - 仓库：`juzi1425/jushenghuainan` / 分支 `main`
 - 上游更新间隔：86400 秒
 
-**最终规则总数：110,683 条**
+**最终规则总数：110,685 条**
 
 ## 一、分类总览
 
 | 分类 | 默认策略 | 上游条数 | 去重 | 父域吸收 | 白名单剔除 | 域名条目 | 其它条目 | 最终 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | 个人白名单 `whitelist` | DIRECT | 6 | 0 | 0 | 0 | 6 | 0 | **6** |
+| STUN 拦截（防 WebRTC 泄露） `stun` | REJECT | 2 | 0 | 0 | 0 | 2 | 0 | **2** |
 | 去广告拦截 `adblock` | REJECT | 103554 | 738 | 281 | 16 | 102516 | 3 | **102519** |
 | AI 服务 `ai` | Proxy | 40 | 0 | 0 | 0 | 36 | 4 | **40** |
 | 海外流媒体 `streaming` | Proxy | 1368 | 0 | 1 | 0 | 236 | 1131 | **1367** |
@@ -23,6 +24,7 @@
 
 | 分类 | 来源 | 状态 | 解析条数 | 跳过 |
 |---|---|---|---:|---:|
+| stun | `本地 sources/custom/stun.txt` | 本地 | 2 | 0 |
 | adblock | `https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/mai...` | 联网 | 980 | 0 |
 | adblock | `https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/...` | 联网 | 102453 | 0 |
 | adblock | `本地 sources/custom/adblock.txt` | 本地 | 121 | 0 |

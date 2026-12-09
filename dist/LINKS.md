@@ -1,6 +1,6 @@
 # 订阅直链总表
 
-- 生成时间：`2026-12-10 00:55 (+0800)`
+- 生成时间：`2026-12-10 01:22 (+0800)`
 - 仓库：`juzi1425/jushenghuainan`（分支 `main`）
 - 所有链接均为 GitHub Raw 直链，不需要 token
 
@@ -17,6 +17,7 @@
 | 分类 | DOMAIN-SET | RULE-SET |
 |---|---|---|
 | 个人白名单 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/whitelist.list` | — |
+| STUN 拦截（防 WebRTC 泄露） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/stun.list` | — |
 | 去广告拦截 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/adblock.list` | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/adblock.list` |
 | AI 服务 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/ai.list` | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/ai.list` |
 | 海外流媒体 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/streaming.list` | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/streaming.list` |
@@ -31,6 +32,8 @@
 rule-providers:
   rh-whitelist: { type: http, behavior: domain, format: yaml, interval: 86400,
     url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/domain/whitelist.yaml", path: ./ruleset/rh-whitelist.yaml }
+  rh-stun: { type: http, behavior: domain, format: yaml, interval: 86400,
+    url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/domain/stun.yaml", path: ./ruleset/rh-stun.yaml }
   rh-adblock: { type: http, behavior: domain, format: yaml, interval: 86400,
     url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/domain/adblock.yaml", path: ./ruleset/rh-adblock.yaml }
   rh-adblock-classical: { type: http, behavior: classical, format: yaml, interval: 86400,
@@ -64,6 +67,7 @@ rule-providers:
 | 分类 | 链接 |
 |---|---|
 | 个人白名单 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/quanx/whitelist.list` |
+| STUN 拦截（防 WebRTC 泄露） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/quanx/stun.list` |
 | 去广告拦截 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/quanx/adblock.list` |
 | AI 服务 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/quanx/ai.list` |
 | 海外流媒体 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/quanx/streaming.list` |
@@ -77,6 +81,7 @@ rule-providers:
 | 分类 | 链接 |
 |---|---|
 | 个人白名单 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/loon/whitelist.list` |
+| STUN 拦截（防 WebRTC 泄露） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/loon/stun.list` |
 | 去广告拦截 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/loon/adblock.list` |
 | AI 服务 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/loon/ai.list` |
 | 海外流媒体 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/loon/streaming.list` |
@@ -90,6 +95,7 @@ rule-providers:
 | 分类 | 链接 |
 |---|---|
 | 个人白名单 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/shadowrocket/whitelist.list` |
+| STUN 拦截（防 WebRTC 泄露） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/shadowrocket/stun.list` |
 | 去广告拦截 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/shadowrocket/adblock.list` |
 | AI 服务 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/shadowrocket/ai.list` |
 | 海外流媒体 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/shadowrocket/streaming.list` |

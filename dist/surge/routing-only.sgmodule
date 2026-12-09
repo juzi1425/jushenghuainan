@@ -1,16 +1,19 @@
 #!name=Rule Hub · 仅分流
 #!desc=AI / 流媒体 / 游戏 / Apple / 海外通用 / 国内直连；不含 FINAL。
 #!category=分流规则
-#!arguments=ai_policy:Proxy,streaming_policy:Proxy,game_policy:Proxy,apple_policy:DIRECT,global_policy:Proxy,cn_policy:DIRECT
-#!arguments-desc=按需改成你主配置里的策略组名。AI 服务=ai_policy；海外流媒体=streaming_policy；游戏平台=game_policy；Apple 服务=apple_policy；海外通用=global_policy；国内直连=cn_policy
+#!arguments=stun_policy:REJECT,ai_policy:Proxy,streaming_policy:Proxy,game_policy:Proxy,apple_policy:DIRECT,global_policy:Proxy,cn_policy:DIRECT
+#!arguments-desc=按需改成你主配置里的策略组名。STUN 拦截（防 WebRTC 泄露）=stun_policy；AI 服务=ai_policy；海外流媒体=streaming_policy；游戏平台=game_policy；Apple 服务=apple_policy；海外通用=global_policy；国内直连=cn_policy
 #!requirement=SYSTEM = 'iOS' || SYSTEM = 'macOS'
-#!date=2026-12-10 00:55 (+0800)
+#!date=2026-12-10 01:22 (+0800)
 
 # 由 rule-hub 自动生成，请勿手改
 # 优先级说明：模块 [Rule] 会被 Surge 插到主配置规则表的最顶端
 # 上游：blackmatrix7/ios_rule_script（GPL-2.0） · 已修改（去重/父域压缩/白名单剔除/格式转换）
 
 [Rule]
+
+# ①.5 STUN 拦截（防 WebRTC 泄露，必须早于国内直连）
+DOMAIN-SET,https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/stun.list,{{{stun_policy}}},update-interval=86400
 
 # ③ 精准分流 · AI
 DOMAIN-SET,https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/ai.list,{{{ai_policy}}},update-interval=86400
