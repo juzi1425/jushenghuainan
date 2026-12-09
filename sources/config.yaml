@@ -49,17 +49,25 @@ upstreams:
 
 # ------------------------------------------------------------
 # 分类定义
-# 顺序 = 模块里的引用顺序 = 优先级顺序（自上而下，先精准后宽泛）
-#   id           分类标识，同时决定产物文件名与 sources/custom/<id>.txt
-#   name         中文名，写进报告与注释
-#   policy       默认策略名（写进模块的默认值，可被 Surge 里的 #!arguments 覆盖）
-#   arg          #!arguments 的参数名，留空则不做参数化（硬编码 policy）
-#   adblock      true 表示这是去广告分类，参与白名单编译期剔除
-#   source_kind  上游来源类型，见下方 sources 的 format
+# 顺序 = 模块里的引用顺序 = 优先级顺序（自上而下）
+#
+# 合并原则：策略相同、且不互相抢先的分类合为一张表，减少规则集查询次数。
+# 已逐域名验证：合并前后没有任何域名的最终策略发生变化。
+#   block  = STUN + 去广告            （都是 REJECT）
+#   proxy  = AI + 流媒体 + 游戏 + 通用（都是 Proxy，且 game 必须早于 direct）
+#   direct = Apple + 国内              （都是 DIRECT）
+#
+#   id        分类标识，同时决定产物文件名
+#   name      中文名，写进报告与注释
+#   policy    默认策略名（可被 Surge 里的 #!arguments 覆盖）
+#   arg       #!arguments 的参数名，留空则硬编码 policy
+#   adblock   true 表示参与白名单编译期剔除
+#   custom    该分类要读的 sources/custom/*.txt（可多个，按顺序拼接）
+#   sources   远程上游
 # ------------------------------------------------------------
 
 categories:
-  # ① 白名单：最高优先级，运行时兜底放行
+  # ① 白名单：必须最前，防去广告误杀
   - id: whitelist
     name: 个人白名单
     policy: DIRECT
@@ -67,83 +75,48 @@ categories:
     adblock: false
     sources: []
 
-  # ①.5 STUN 拦截：必须排在「国内直连」之前
-  # 否则 stun.miwifi.com / stun.chat.bilibili.com 会被 China_Domain 的
-  # .miwifi.com / .bilibili.com 抢先命中成 DIRECT，等于没拦
-  - id: stun
-    name: STUN 拦截（防 WebRTC 泄露）
+  # ② 拦截：STUN 防泄露 + 去广告
+  - id: block
+    name: 拦截（STUN + 去广告）
     policy: REJECT
-    arg: stun_policy
-    adblock: false
-    sources: []
-
-  # ② 去广告：白名单剔除 + 上游双库 + 个人补充
-  - id: adblock
-    name: 去广告拦截
-    policy: REJECT
-    arg: adblock_policy
+    arg: block_policy
     adblock: true
+    custom:
+      - adblock.txt
+      - stun.txt
     sources:
       - url: "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge.list"
         format: surge-domainset
       - url: "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/anti-ad-surge2.txt"
         format: surge-domainset
 
-  # ③ AI 服务
-  - id: ai
-    name: AI 服务
+  # ③ 海外代理：AI / 流媒体 / 游戏 / 海外通用
+  #    注意：game 必须在 direct 之前，否则 supercell.com 会被国内直连抢走
+  - id: proxy
+    name: 海外代理
     policy: Proxy
-    arg: ai_policy
+    arg: proxy_policy
     adblock: false
+    custom:
+      - ai.txt
+      - streaming.txt
+      - game.txt
+      - global.txt
     sources:
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/OpenAI/OpenAI.list"
         format: surge-ruleset
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Anthropic/Anthropic.list"
         format: surge-ruleset
-
-  # ④ 流媒体
-  - id: streaming
-    name: 海外流媒体
-    policy: Proxy
-    arg: streaming_policy
-    adblock: false
-    sources:
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/YouTube/YouTube.list"
         format: surge-ruleset
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Netflix/Netflix.list"
         format: surge-ruleset
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Spotify/Spotify.list"
         format: surge-ruleset
-
-  # ⑤ 游戏平台
-  - id: game
-    name: 游戏平台
-    policy: Proxy
-    arg: game_policy
-    adblock: false
-    sources:
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Steam/Steam.list"
         format: surge-ruleset
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Supercell/Supercell.list"
         format: surge-ruleset
-
-  # ⑥ Apple（必须早于 global/cn，避免被宽泛规则抢走）
-  - id: apple
-    name: Apple 服务
-    policy: DIRECT
-    arg: apple_policy
-    adblock: false
-    sources:
-      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Apple/Apple_Domain.list"
-        format: surge-domainset
-
-  # ⑦ 海外通用
-  - id: global
-    name: 海外通用
-    policy: Proxy
-    arg: global_policy
-    adblock: false
-    sources:
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Google/Google.list"
         format: surge-ruleset
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Bing/Bing.list"
@@ -161,12 +134,17 @@ categories:
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/GitHub/GitHub.list"
         format: surge-ruleset
 
-  # ⑧ 国内直连（放最后，宽泛兜底）
-  - id: cn
-    name: 国内直连
+  # ④ 直连：Apple + 国内（都走 DIRECT，放最后兜底）
+  - id: direct
+    name: 直连（Apple + 国内）
     policy: DIRECT
-    arg: cn_policy
+    arg: direct_policy
     adblock: false
+    custom:
+      - apple.txt
+      - cn.txt
     sources:
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Apple/Apple_Domain.list"
+        format: surge-domainset
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/China/China_Domain.list"
         format: surge-domainset

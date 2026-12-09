@@ -807,8 +807,15 @@ def build_category(cat: dict, cfg: dict, wl: Whitelist, offline: bool) -> Catego
                 result.samples.append(f"[{cid}] {s}")
         result.sources.append(info)
 
-    custom_path = CUSTOM_DIR / f"{cid}.txt"
-    if custom_path.exists():
+    custom_names = cat.get("custom")
+    if custom_names:
+        custom_paths = [CUSTOM_DIR / str(n) for n in custom_names]
+    else:
+        custom_paths = [CUSTOM_DIR / f"{cid}.txt"]
+
+    for custom_path in custom_paths:
+        if not custom_path.exists():
+            continue
         text = custom_path.read_text(encoding="utf-8")
         rules, skipped, samples = parse_document(text, str(custom_path))
         result.raw_total += len(rules)
@@ -818,8 +825,12 @@ def build_category(cat: dict, cfg: dict, wl: Whitelist, offline: bool) -> Catego
             if len(result.samples) < 10:
                 result.samples.append(f"[{cid}] {s}")
         result.sources.append(
-            SourceInfo(url=f"本地 sources/custom/{cid}.txt", origin="local", parsed=len(rules),
-                       skipped=sum(skipped.values()))
+            SourceInfo(
+                url=f"本仓库自建 sources/custom/{custom_path.name}",
+                origin="local",
+                parsed=len(rules),
+                skipped=sum(skipped.values()),
+            )
         )
 
     result.parsed_total = len(collected)
@@ -889,7 +900,11 @@ def category_provenance(c: CategoryResult, cfg: dict, date_str: str) -> List[str
         lines.append(
             f"# 来源：{repo}（{upstream_license(reg, repo)}）· {MODIFY_NOTE} · 修改日期 {date_str}"
         )
-    if any(s.origin == "local" for s in c.sources) or not category_repos(c):
+    if any(s.origin == "local" for s in c.sources):
+        for s in c.sources:
+            if s.origin == "local":
+                lines.append(f"# 来源：{s.url} · 修改日期 {date_str}")
+    elif not category_repos(c):
         local_path = "sources/whitelist.txt" if c.cid == "whitelist" else f"sources/custom/{c.cid}.txt"
         lines.append(f"# 来源：本仓库自建 {local_path} · 修改日期 {date_str}")
     return lines
@@ -1156,14 +1171,9 @@ def build_module(
 
     sections = {
         "whitelist": "① 个人白名单（最高优先级，防去广告误杀）",
-        "stun": "①.5 STUN 拦截（防 WebRTC 泄露，必须早于国内直连）",
-        "adblock": "② 去广告拦截",
-        "ai": "③ 精准分流 · AI",
-        "streaming": "③ 精准分流 · 流媒体",
-        "game": "③ 精准分流 · 游戏平台",
-        "apple": "③ 精准分流 · Apple",
-        "global": "④ 宽泛分流 · 海外通用",
-        "cn": "④ 宽泛分流 · 国内直连",
+        "block": "② 拦截：STUN 防泄露 + 去广告",
+        "proxy": "③ 海外代理：AI / 流媒体 / 游戏 / 通用",
+        "direct": "④ 直连：Apple + 国内",
     }
 
     emitted = 0
@@ -1447,8 +1457,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if kind == "all":
             return results
         if kind == "adblock":
-            return [c for c in results if c.cid in ("whitelist", "adblock")]
-        return [c for c in results if c.cid not in ("whitelist", "adblock")]
+            return [c for c in results if c.cid in ("whitelist", "block")]
+        return [c for c in results if c.cid not in ("whitelist", "block")]
 
     for kind, fname in (("all", "all-in-one.sgmodule"), ("adblock", "adblock-only.sgmodule"), ("routing", "routing-only.sgmodule")):
         subset = pick(kind)
