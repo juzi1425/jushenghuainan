@@ -1,6 +1,6 @@
 # rule-hub · 个人白名单 · behavior: domain
 # 自动生成，请勿手改
-# 来源：本仓库自建 sources/whitelist.txt · 修改日期 2026-12-10 02:02 (+0800)
+# 来源：本仓库自建 sources/whitelist.txt · 修改日期 2026-12-10 02:20 (+0800)
 payload:
   - "+.activity.windows.com"
   - "+.cnzz.com"

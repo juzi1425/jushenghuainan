@@ -1,9 +1,9 @@
 # rule-hub · 直连（Apple + 国内） · DOMAIN-SET（纯域名）
 # 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/
-# 条目数：5183
-# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/apple.txt · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/cn.txt · 修改日期 2026-12-10 02:02 (+0800)
+# 条目数：5063
+# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/apple.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/cn.txt · 修改日期 2026-12-10 02:20 (+0800)
 
 analytics.strava.com
 apple-events.akamaized.net
@@ -27,7 +27,6 @@ origin-a.akamaihd.ne
 origin-a.akamaihd.net
 p-events-delivery.akamaized.net
 sms.imagetasks.com
-steamcommunity-a.akamaihd.net
 weixin.com
 www.libvideo.com
 www.yxssp.com
@@ -55,7 +54,6 @@ www.yxssp.com
 .119you.com
 .12306.com
 .123juzi.com
-.123juzi.net
 .123pan.com
 .123u.com
 .126.com
@@ -128,7 +126,6 @@ www.yxssp.com
 .21jingji.com
 .2265.com
 .2288.org
-.2345.com
 .258.com
 .25pp.com
 .263.net
@@ -165,7 +162,6 @@ www.yxssp.com
 .360daikuan.com
 .360doc.com
 .360huzhubao.com
-.360in.com
 .360jie.com
 .360jinrong.net
 .360jq.com
@@ -183,7 +179,6 @@ www.yxssp.com
 .360zhyx.com
 .360zqaq.com
 .365azw.com
-.365dmp.com
 .365yg.com
 .36dianping.com
 .36kr.com
@@ -233,9 +228,7 @@ www.yxssp.com
 .500d.me
 .5054399.com
 .5054399.net
-.50bang.org
 .51.com
-.51.la
 .510you.com
 .517lppz.com
 .51ccd.com
@@ -253,16 +246,13 @@ www.yxssp.com
 .51nod.com
 .51sole.com
 .51wendang.com
-.51yes.com
 .51ym.me
 .5253.com
 .52hxw.com
 .52miji.com
 .52pk.com
 .52z.com
-.53kf.com
 .55.com
-.5566ua.com
 .5577.com
 .55bbs.com
 .56.com
@@ -294,7 +284,6 @@ www.yxssp.com
 .66wz.com
 .68h5.com
 .6rooms.com
-.71.am
 .71.am.com
 .714.com
 .71acg.com
@@ -336,12 +325,10 @@ www.yxssp.com
 .97973.com
 .99166.com
 .998.com
-.999d.com
 .99danji.com
 .99fund.com
 .9ht.com
 .9xgame.com
-.9xu.com
 .a0pple.net
 .a9vg.com
 .aaagradeheadphones.com
@@ -366,20 +353,15 @@ www.yxssp.com
 .acplay.net
 .acs.org
 .acwing.com
-.adimages.sina.com.hk
-.admin5.com
 .adobesc.com
-.adxvip.com
 .aeasyshop.com
 .af-south-1.myhuaweicloud.com
 .afdian.net
 .afdiancdn.com
-.afp.adchina.com
 .afzhan.com
 .agconnect.link
 .agora.io
 .agoralab.co
-.agrantsem.com
 .ahitv.com
 .aiaa.org
 .aicdn.com
@@ -458,7 +440,6 @@ www.yxssp.com
 .alipay.com
 .alipay.hk
 .alipaydns.com
-.alipaylog.com
 .alipaymo.com
 .alipayobjects.com
 .alipayplus.com
@@ -482,7 +463,6 @@ www.yxssp.com
 .aliyundrive.net
 .alizhaopin.com
 .alloyteam.com
-.allyes.com
 .alphassl.com
 .amap.com
 .amapauto.com
@@ -499,7 +479,6 @@ www.yxssp.com
 .anjukestatic.com
 .annstores.net
 .annualreviews.org
-.anquan.org
 .anquanke.com
 .anruan.com
 .antfin.com
@@ -895,9 +874,7 @@ www.yxssp.com
 .baidufree.com
 .baidupan.com
 .baidupcs.com
-.baidustatic.com
 .baifae.com
-.baifendian.com
 .baifubao.com
 .baihe.com
 .baijiayun.com
@@ -1201,7 +1178,6 @@ www.yxssp.com
 .beihaidc.com
 .beijing-lipin.com
 .beitaichufang.com
-.bengbeng.com
 .benghuai.com
 .benmi.com
 .berui.com
@@ -1215,7 +1191,6 @@ www.yxssp.com
 .bianews.com
 .bibaodao.com
 .bidchance.com
-.biddingx.com
 .bihu.com
 .biitii.com
 .biji.com
@@ -1251,7 +1226,6 @@ www.yxssp.com
 .bitecoin.com
 .biyehome.net
 .bjango.com
-.bjcathay.com
 .bjinfobank.com
 .bjyouth.net
 .bkapigw.com
@@ -1266,7 +1240,6 @@ www.yxssp.com
 .blyun.com
 .bmj.com
 .bobbns.com
-.bobo.com
 .bocamchina.com
 .bocaviation.com
 .boccfc.cc
@@ -1283,8 +1256,6 @@ www.yxssp.com
 .bokecc.com
 .bookonsky.net
 .boosj.com
-.bootcdn.net
-.bootcss.com
 .bosera.com
 .bossae.com
 .bosszhipin.com
@@ -1631,7 +1602,6 @@ www.yxssp.com
 .clarivate.com
 .clashroyaleapp.com
 .classix-unlimited.co.uk
-.click.qianqian.com
 .clk1.top
 .cloud-beijing.com
 .cloud-hebi.com
@@ -1779,7 +1749,6 @@ www.yxssp.com
 .cnsuning.com
 .cnthinkers.com
 .cnweblog.com
-.cnzz.com
 .cocodiy.com
 .code666.com
 .codechina.net
@@ -1814,12 +1783,10 @@ www.yxssp.com
 .cqcorea.com
 .cqvip.com
 .cr173.com
-.crashlytics.com
 .crggcn.com
 .crsky.com
 .cryuantafund.com
 .csair.com
-.csbew.com
 .csc108.com
 .csci.hk
 .csdn.com
@@ -1838,7 +1805,6 @@ www.yxssp.com
 .ctfile.com
 .ctfund.com
 .ctiforum.com
-.ctobsnssdk.com
 .ctoutiao.com
 .ctrip.co.id
 .ctrip.co.kr
@@ -1934,7 +1900,6 @@ www.yxssp.com
 .desktopmovies.net
 .desktopmovies.org
 .detaliczny.com
-.develenv.com
 .developer-advisor.com
 .device-manager.us
 .devui.design
@@ -1959,7 +1924,6 @@ www.yxssp.com
 .didiglobal.com
 .didimobility.co.jp
 .didistatic.com
-.dig.bdurl.net
 .digicert.com
 .digitalhub.com
 .dingding.xin
@@ -1977,7 +1941,6 @@ www.yxssp.com
 .dj99.com
 .dkbeatsbydre.com
 .dl-iphone.com
-.dl-vip.pcfaster.baidu.co.th
 .dl.delivery.mp.microsoft.com
 .dler.cloud
 .dlgslb.net
@@ -2009,7 +1972,6 @@ www.yxssp.com
 .dongchediapp.com
 .dongguantoday.com
 .dongting.com
-.dopa.com
 .dot-mac.de
 .doticloud.com
 .dotmac.de
@@ -2032,7 +1994,6 @@ www.yxssp.com
 .downxia.com
 .downyi.com
 .dpfile.com
-.dratio.com
 .drbeatsukmart.com
 .drdre-beats.com
 .drdrebeats-chen.com
@@ -2099,9 +2060,7 @@ www.yxssp.com
 .duokan.com
 .duokanbox.com
 .duolabao.com
-.duomai.com
 .duoshuo.com
-.duote.com
 .duowan.com
 .duxiu.com
 .dvdstudiopro.biz
@@ -2112,7 +2071,6 @@ www.yxssp.com
 .dvdstudiopro.us
 .dwion.com
 .dwstatic.com
-.dxpmedia.com
 .dxycdn.com
 .dxzq.net
 .dyhjw.com
@@ -2164,7 +2122,6 @@ www.yxssp.com
 .emac.co.in
 .emac.in
 .emagic.de
-.emarbox.com
 .emas-poc.com
 .emerald.com
 .empornium.me
@@ -2188,7 +2145,6 @@ www.yxssp.com
 .everbright.com
 .eworld.com
 .ewqcxz.com
-.ex.puata.info
 .excelhome.net
 .exmailgz.com
 .expreview.com
@@ -2210,7 +2166,6 @@ www.yxssp.com
 .fanli.com
 .fanqienovel.com
 .fanxian.com
-.fastapi.net
 .fastcdn.com
 .fbank.com
 .fdcyun.com
@@ -2232,7 +2187,6 @@ www.yxssp.com
 .fengkongcloud.com
 .fengniao.com
 .fengxian110.com
-.fenxi.com
 .fetion-portal.com
 .fetionpic.com
 .ffbuddy.com
@@ -2283,7 +2237,6 @@ www.yxssp.com
 .fsfund.com
 .fspcdn.com
 .ftfund.com
-.fugetech.com
 .fun.tv
 .funcdn.com
 .fundaiphone5s.com
@@ -2346,18 +2299,15 @@ www.yxssp.com
 .gdjdxy.com
 .gdliontech.com
 .gdrc.com
-.gdtimg.com
 .geekpark.net
 .geetest.com
 .geilicdn.com
 .geoport.com
 .getdrebeatssale.com
-.getui.com
 .gezida.com
 .gfan.com
 .gfund.com
 .gifshow.com
-.giocdn.com
 .gitcode.com
 .gitcode.net
 .gitee.com
@@ -2398,12 +2348,10 @@ www.yxssp.com
 .gracg.com
 .gree.com
 .greenxiazai.com
-.growingio.com
 .grzq.com
 .gsadds.com
 .gsp4-cn.ls.apple.com.edgekey.net
 .gszq.com
-.gtags.net
 .gtarsc.com
 .gtgres.com
 .gtimg.com
@@ -2443,7 +2391,6 @@ www.yxssp.com
 .hangjiayun.com
 .hao123.com
 .hao123img.com
-.hao222.com
 .haofenshu.com
 .haokan.com
 .haolietou.com
@@ -2515,7 +2462,6 @@ www.yxssp.com
 .highdefinitionbeatsbydre.com
 .hihocoder.com
 .hihonor.com
-.hiido.com
 .hikunpeng.com
 .hikunpeng.net
 .hipaa6020.com
@@ -2889,7 +2835,6 @@ www.yxssp.com
 .iphoto.no
 .iphoto.se
 .iphoto.wang
-.ipinyou.com
 .ipip.net
 .ipod.ca
 .ipod.ch
@@ -2937,7 +2882,6 @@ www.yxssp.com
 .iqiyi.com
 .iqiyipic.com
 .iranshao.com
-.irs01.com
 .ischool.com
 .isd.com
 .ishumei.com
@@ -3152,7 +3096,6 @@ www.yxssp.com
 .jkbeats.com
 .jkbl.com
 .jkcsjd.com
-.jmlk.co
 .jmstatic.com
 .job5588.com
 .job910.com
@@ -3163,8 +3106,6 @@ www.yxssp.com
 .joybuy.es
 .jpmorganchina.com
 .jpopsuki.eu
-.jpush.io
-.jpushoa.com
 .jsbc.com
 .jsboxbbs.com
 .jsrdgg.com
@@ -3183,7 +3124,6 @@ www.yxssp.com
 .juxia.com
 .jxedt.com
 .jxksw.net
-.jxlog.istreamsche.com
 .jyimg.com
 .jzfz.net
 .jzsec.com
@@ -3207,7 +3147,6 @@ www.yxssp.com
 .kechuang.org
 .keepcdn.com
 .keepfrds.com
-.kejet.net
 .ketangpai.com
 .kf5.com
 .kgimg.com
@@ -3227,7 +3166,6 @@ www.yxssp.com
 .koopass.com
 .kopfhorergunstigshop.com
 .koubei.com
-.kouclo.com
 .koudai.com
 .koudai8.com
 .kq7.com
@@ -3240,7 +3178,6 @@ www.yxssp.com
 .ksyun.com
 .ksyuncdn.com
 .ksyungslb.com
-.ku6.com
 .ku6cdn.com
 .ku6img.com
 .kuaaa.com
@@ -3309,7 +3246,6 @@ www.yxssp.com
 .lanzouw.com
 .lanzoux.com
 .lanzouy.com
-.laomaotao.net
 .laomaotao.org
 .lapin365.com
 .larksuite.com
@@ -3413,7 +3349,6 @@ www.yxssp.com
 .luckyissue.com
 .ludashi.com
 .ludoworld.net
-.lufax.com
 .lufaxcdn.com
 .lufunds.com
 .lunwengo.net
@@ -3506,7 +3441,6 @@ www.yxssp.com
 .maoyun.tv
 .maoyuncloud.com
 .mapbar.com
-.material.istreamsche.com
 .matpool.com
 .matpool.net
 .mayi.com
@@ -3525,7 +3459,6 @@ www.yxssp.com
 .me4399.com
 .mechina.org
 .media.paperclipclub.net
-.mediav.com
 .medicexam.net
 .mei.com
 .meifang.com
@@ -3533,7 +3466,6 @@ www.yxssp.com
 .meilishuo.com
 .meimingteng.com
 .meipai.com
-.meiqia.com
 .meishichina.com
 .meishij.net
 .meitu.com
@@ -3556,7 +3488,6 @@ www.yxssp.com
 .miaomiaozhe.com
 .miaopai.com
 .miaostreet.com
-.miaozhen.com
 .microsoftonline.com
 .micstl.com
 .midasbuy.com
@@ -3591,9 +3522,7 @@ www.yxssp.com
 .mmbang.com
 .mmbang.info
 .mmonsterheadphones.net
-.mmstat.com
 .mndqlib.net
-.mob.com
 .mobike.com
 .mobileme.dk
 .mobmore.com
@@ -3795,7 +3724,6 @@ www.yxssp.com
 .nzbdw.com
 .nzsiteres.com
 .nzwgs.com
-.oadz.com
 .oascentral.sina.com.hk
 .ocwms.com
 .oecd-ilibrary.org
@@ -3820,7 +3748,6 @@ www.yxssp.com
 .oldboyedu.com
 .onbeatsbydresale.com
 .oncdp.com
-.oneapm.com
 .onegreen.net
 .onenote.net
 .oneplus.com
@@ -3881,7 +3808,6 @@ www.yxssp.com
 .pailitao.com
 .paipai.com
 .paipaibang.com
-.pangolin-sdk-toutiao.com
 .paopaoche.net
 .papocket.com
 .pascherbeatsmonster.com
@@ -3895,7 +3821,6 @@ www.yxssp.com
 .peccn.com
 .perfectkickz.net
 .personeelsland.com
-.pglstatp-toutiao.com
 .pgyer.com
 .pgzs.com
 .pharmacodia.com
@@ -3920,7 +3845,6 @@ www.yxssp.com
 .pipaw.com
 .pipaw.net
 .pipix.com
-.pkoplink.com
 .pkulaw.com
 .pmphmooc.com
 .pn1waq.com
@@ -3951,7 +3875,6 @@ www.yxssp.com
 .pubgtool.com
 .pubyun.com
 .pullstring.net
-.pushcfg.com
 .py-axa.com
 .qbox.me
 .qc188.com
@@ -3996,7 +3919,6 @@ www.yxssp.com
 .qhres.com
 .qhres2.com
 .qhstatic.com
-.qhupdate.com
 .qiangbus.com
 .qianjia.com
 .qianlima.com
@@ -4057,7 +3979,6 @@ www.yxssp.com
 .qqshuoshuo.com
 .qqurl.com
 .qschou.com
-.qtmojo.com
 .quatrowireless.com
 .qudong.com
 .qugame.com
@@ -4071,8 +3992,6 @@ www.yxssp.com
 .qunarzz.com
 .qunjielong.com
 .quumibao.com
-.quyaoya.com
-.qwapi.com
 .qy.net
 .qyer.com
 .qyerstatic.com
@@ -4110,7 +4029,6 @@ www.yxssp.com
 .routewize.com
 .rrmj.tv
 .rsc.org
-.rtbasia.com
 .ru-northwest-2.myhuaweicloud.com
 .ruan8.com
 .ruanmei.com
@@ -4141,7 +4059,6 @@ www.yxssp.com
 .saraba1st.com
 .sbsjk.com
 .sc96655.com
-.scdng.com
 .sciencedirect.com
 .scnshop.cc
 .scomper.me
@@ -4311,7 +4228,6 @@ www.yxssp.com
 .starlakelab.com
 .startssl.com
 .staticdn.net
-.staticfile.org
 .stcn.com
 .steampp.net
 .stockstar.com
@@ -4332,7 +4248,6 @@ www.yxssp.com
 .suningholdings.com
 .sunlife-everbright.com
 .sunrtb.com
-.supercell.com
 .superearsenjoy.com
 .superlib.com
 .superlib.net
@@ -4348,7 +4263,6 @@ www.yxssp.com
 .swsmu.com
 .sys321.com
 .syxlgame.com
-.szbdyd.com
 .szcheapmonsterheadphones.com
 .szfw.org
 .szhk.com
@@ -4369,7 +4283,6 @@ www.yxssp.com
 .tandfonline.com
 .tangeche.com
 .tanx.com
-.tanxlog.istreamsche.com
 .tao123.com
 .taobao.com
 .taobao.org
@@ -4381,7 +4294,6 @@ www.yxssp.com
 .tapimg.com
 .taptap.com
 .tawk.link
-.tawk.to
 .tbcache.com
 .tburl.in
 .tcdlive.com
@@ -4498,7 +4410,6 @@ www.yxssp.com
 .timibase.com
 .timmerse.com
 .tingbook.com
-.tingyun.com
 .tipdim.org
 .titanar.com
 .tivitv.com
@@ -4522,7 +4433,6 @@ www.yxssp.com
 .tobosu.com
 .tom.com
 .tongdun.net
-.tongji.linezing.com
 .tongtaiamc.com
 .tongxianghuicn.com
 .tools.team
@@ -4546,7 +4456,6 @@ www.yxssp.com
 .toutiaohao.net
 .toutiaoimg.com
 .toutiaoimg.net
-.toutiaopage.com
 .toutiaostatic.com
 .toutiaovod.com
 .touzid.com
@@ -4561,7 +4470,6 @@ www.yxssp.com
 .truedepth3d.com
 .trunktech.com
 .trustexporter.com
-.trustutn.org
 .tryrating.com
 .tsparkling.com
 .tteshop.com
@@ -4591,7 +4499,6 @@ www.yxssp.com
 .u17.com
 .u17i.com
 .u17t.com
-.uat1.bfsspadserver.8le8le.com
 .ubnw.net
 .ubssdic.com
 .ubuntukylin.com
@@ -4621,7 +4528,6 @@ www.yxssp.com
 .udacity.com
 .uewaf.com
 .ufileos.com
-.ugdtimg.com
 .uggame.com
 .ugslb.com
 .ugslb.info
@@ -4634,11 +4540,7 @@ www.yxssp.com
 .ulikecam.com
 .um.run
 .umajor.net
-.umeng.com
-.umengcloud.com
 .umetrip.com
-.umsns.com
-.umtrack.com
 .un.org
 .unaming.info
 .unaming.net
@@ -4668,13 +4570,11 @@ www.yxssp.com
 .uucl.vip
 .uuu9.com
 .uxengine.net
-.uyunad.com
 .uzzf.com
 .v-56.com
 .v-has.com
 .v5875.com
 .value500.com
-.vamaker.com
 .vancl.com
 .vanclimg.com
 .vaptcha.com
@@ -4693,7 +4593,6 @@ www.yxssp.com
 .vgtime.com
 .vic18.com
 .videocc.net
-.videojj.com
 .videoxiaoyouxi.com
 .vijos.org
 .vip-beats.com
@@ -4710,7 +4609,6 @@ www.yxssp.com
 .vmallres.com
 .vobao.com
 .vodtcbk.com
-.volceapplog.com
 .volces.com
 .volcvod.com
 .vpgame.com
@@ -4750,7 +4648,6 @@ www.yxssp.com
 .webobjects.net
 .webofknowledge.com
 .webqxs.com
-.webterren.com
 .wechat.com
 .wegame.com
 .wegamedeveloper.com
@@ -4779,7 +4676,6 @@ www.yxssp.com
 .wework-studio.com
 .wf.pub
 .wfdata.club
-.whalecloud.com
 .whatismyip.com
 .whccb.com
 .whlovehome.com
@@ -4828,7 +4724,6 @@ www.yxssp.com
 .wpewebkit.org
 .wps.com
 .wqiis.com
-.wrating.com
 .wscdns.com
 .wscdns.info
 .wscdns.org
@@ -4837,7 +4732,6 @@ www.yxssp.com
 .wukong.com
 .wukongwenda.com
 .wuliujie.com
-.wumii.com
 .wuming.com
 .wuxiapple.com
 .wuximediaglobal.com
@@ -4863,7 +4757,6 @@ www.yxssp.com
 .xbox.com
 .xboxlive.com
 .xcsc.com
-.xdrig.com
 .xdwan.com
 .xesimg.com
 .xf-fund.com
@@ -4955,7 +4848,6 @@ www.yxssp.com
 .xwbank.com
 .xxsy.net
 .xxtmail.com
-.xycdn.com
 .xycloud.com
 .xywy.com
 .xzking.com
@@ -4966,7 +4858,6 @@ www.yxssp.com
 .yaoyl.com
 .yaozh.com
 .ybccode.com
-.yccdn.com
 .ycgame.com
 .ycrx360.com
 .ydamc.com
@@ -4987,7 +4878,6 @@ www.yxssp.com
 .yhd.com
 .yicai.com
 .yiche.com
-.yigao.com
 .yigoonet.com
 .yihaodian.com
 .yihaodianimg.com
@@ -4995,7 +4885,6 @@ www.yxssp.com
 .yiigle.com
 .yikaochacha.com
 .yikexue.com
-.yiliao.hupan.com
 .yillionbank.com
 .yingjia360.com
 .yingjiesheng.com
@@ -5004,7 +4893,6 @@ www.yxssp.com
 .yinxiang.com
 .yinyuetai.com
 .yinzhaowang.com
-.yiqifa.com
 .yiqifa.org
 .yisu.com
 .yitaifang.com
@@ -5074,7 +4962,6 @@ www.yxssp.com
 .yunos.com
 .yunpan.com
 .yunqishi.net
-.yunshipei.com
 .yunxiao.com
 .yunzhijia.com
 .yupoo.com
@@ -5096,8 +4983,6 @@ www.yxssp.com
 .z-bank.com
 .z28j.com
 .zaifan.com
-.zampda.net
-.zampdsp.com
 .zastatic.com
 .zbjimg.com
 .zcjbgame.com
@@ -5120,7 +5005,6 @@ www.yxssp.com
 .zhangyoubao.com
 .zhangzishi.cc
 .zhanqi.tv
-.zhanzhang.net
 .zhaodanji.com
 .zhaokao.net
 .zhaopin.com
@@ -5137,7 +5021,6 @@ www.yxssp.com
 .zhipin.com
 .zhisheng.com
 .zhixue.com
-.zhiziyun.com
 .zhongkao.com
 .zhuancorp.com
 .zhuangjiba.com
@@ -5147,8 +5030,6 @@ www.yxssp.com
 .zhuanzhuan.com
 .zhuayoukong.com
 .zhubajie.com
-.zhugeapi.net
-.zhugeio.com
 .zhuihd.com
 .zhuoyuegame.com
 .zijieapi.com
@@ -5167,7 +5048,6 @@ www.yxssp.com
 .zmz2019.com
 .zmzapi.com
 .zmzapi.net
-.zmzfile.com
 .zofund.com
 .zongheng.com
 .zoom3g.com

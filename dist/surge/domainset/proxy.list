@@ -1,20 +1,17 @@
 # rule-hub · 海外代理 · DOMAIN-SET（纯域名）
 # 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/
-# 条目数：1659
-# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/ai.txt · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/streaming.txt · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/game.txt · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/global.txt · 修改日期 2026-12-10 02:02 (+0800)
+# 条目数：1598
+# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/ai.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/streaming.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/game.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/global.txt · 修改日期 2026-12-10 02:20 (+0800)
 
 api.imem.app
 api.swiftgram.app
 audio4-ak-spotify-com.akamaized.net
-browser-intake-datadoghq.com
-cdn-spotify-experiments.conductrics.com
 chat.openai.com.cdn.cloudflare.net
 e13252.dscg.akamaiedge.net
-h-netflix.online-metrix.net
 heads-ak-spotify-com.akamaized.net
 openai-api.arkoselabs.com
 openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
@@ -24,14 +21,10 @@ servd-anthropic-website.b-cdn.net
 spotify.com.edgesuite.net
 spotify.map.fastly.net
 spotify.map.fastlylb.net
-static.cloudflareinsights.com
 voice.telephony.goog
-.0emm.com
 .1e100.net
 .1ucrs.com
 .265.com
-.2mdn-cn.net
-.2mdn.net
 .466453.com
 .abc.xyz
 .aboutfacebook.com
@@ -45,18 +38,7 @@ voice.telephony.goog
 .acheterfollowersinstagram.com
 .adgoogle.net
 .admeld.com
-.admob-cn.com
-.admob.com
-.ads-twitter.com
-.adsense.com
-.adsensecustomsearchads.com
-.adsenseformobileapps.com
 .advancediddetection.com
-.advertisercommunity.com
-.advertiserscommunity.com
-.adwords-community.com
-.adwords.com
-.adwordsexpress.com
 .ai.com
 .airhorn.solutions
 .airhornbot.com
@@ -71,11 +53,7 @@ voice.telephony.goog
 .angulardart.org
 .anthropic.com
 .api.ai
-.api.statsig.com
 .apigee.com
-.app-analytics-services.com
-.app-measurement-cn.com
-.app-measurement.com
 .app-measurement.net
 .appbridge.ca
 .appbridge.io
@@ -106,7 +84,6 @@ voice.telephony.goog
 .bing.com
 .bing.com.cn
 .bing.net
-.bingads.com
 .bingagencyawards.com
 .bingapistatistics.com
 .bingsandbox.com
@@ -237,9 +214,6 @@ voice.telephony.goog
 .chronicle.security
 .chroniclesec.com
 .claude.ai
-.click-url.com
-.clickserve.cc-dt.com
-.clickserver.googleads.com
 .client-api.arkoselabs.com
 .cloudburstresearch.com
 .cloudfunctions.net
@@ -254,12 +228,10 @@ voice.telephony.goog
 .conscrypt.com
 .conscrypt.org
 .contest.com
-.cookiechoices.org
 .cookielaw.org
 .coova.com
 .coova.net
 .coova.org
-.crashlytics.com
 .crbug.com
 .creativelab5.com
 .crossmediapanel.com
@@ -272,7 +244,6 @@ voice.telephony.goog
 .dart.dev
 .dartlang.org
 .dartpad.dev
-.dartsearch-cn.net
 .dartsearch.net
 .data-vocabulary.org
 .dataliberation.org
@@ -317,13 +288,9 @@ voice.telephony.goog
 .dota2.wmsj.cn
 .dotfacebook.com
 .dotfacebook.net
-.doubleclick-cn.net
-.doubleclick.com
-.doubleclick.net
 .draftjs.org
 .edge.steam-dns.top.comcast.net
 .episodic.com
-.events.statsigapi.net
 .expresswifi.com
 .f3b7q2p3.ssl.hwcdn.net
 .f8.com
@@ -416,7 +383,6 @@ voice.telephony.goog
 .facebook30.net
 .facebook30.org
 .facebook4business.com
-.facebookads.com
 .facebookadvertisingsecrets.com
 .facebookappcenter.info
 .facebookappcenter.net
@@ -625,7 +591,6 @@ voice.telephony.goog
 .feacbook.com
 .feacbooke.com
 .feacebook.com
-.featuregates.org
 .fecbbok.com
 .fecbooc.com
 .fecbook.com
@@ -700,7 +665,6 @@ voice.telephony.goog
 .getoutline.org
 .gfacecbook.com
 .ggoogle.com
-.ggpht.cn
 .ggpht.com
 .ghcr.io
 .gipscorp.com
@@ -737,13 +701,10 @@ voice.telephony.goog
 .golang.net
 .golang.org
 .gonglchuangl.net
-.gongyichuangyi.net
 .goo.gl
 .googel.com
 .googil.com
 .googl.com
-.google-analytics-cn.com
-.google-analytics.com
 .google-syndication.com
 .google.ad
 .google.ae
@@ -941,10 +902,6 @@ voice.telephony.goog
 .google.vu
 .google.ws
 .googleacquisitionmigration.com
-.googleadapis.com
-.googleadservices-cn.com
-.googleadservices.com
-.googleanalytics.com
 .googleapis-cn.com
 .googleapis.cn
 .googleapis.com
@@ -957,7 +914,6 @@ voice.telephony.goog
 .googlecert.net
 .googlecnapps.cn
 .googlecode.com
-.googlecommerce.com
 .googlecompare.co.uk
 .googledanmark.com
 .googledomains.com
@@ -967,12 +923,9 @@ voice.telephony.goog
 .googlefiber.com
 .googlefiber.net
 .googlefinland.com
-.googleflights-cn.net
 .googlemail.com
 .googlemaps.com
 .googlemashups.com
-.googleoptimize-cn.com
-.googleoptimize.com
 .googlepagecreator.com
 .googlephotos.com
 .googleplay.com
@@ -981,16 +934,7 @@ voice.telephony.goog
 .googlesource.com
 .googlestore.com
 .googlesverige.com
-.googlesyndication-cn.com
-.googlesyndication.com
-.googletagmanager-cn.com
-.googletagmanager.com
-.googletagservices-cn.com
-.googletagservices.com
-.googletraveladservices-cn.com
-.googletraveladservices.com
 .googleusercontent.com
-.googlevads-cn.com
 .googleventures.com
 .googlevideo.com
 .googlr.com
@@ -1011,7 +955,6 @@ voice.telephony.goog
 .gvt1-cn.com
 .gvt1.com
 .gvt2-cn.com
-.gvt2.com
 .gvt3.com
 .gvt5.com
 .gvt6.com
@@ -1290,8 +1233,6 @@ voice.telephony.goog
 .schemer.com
 .screenwisetrends.com
 .screenwisetrendspanel.com
-.segment.io
-.sentry.io
 .shattered.io
 .shopfacebook.com
 .snapseed.com
@@ -1378,7 +1319,6 @@ voice.telephony.goog
 .telegram.space
 .telegramdownload.com
 .telesco.pe
-.tellapart.com
 .tensorflow.org
 .terragraph.com
 .tfhub.dev
@@ -1419,7 +1359,6 @@ voice.telephony.goog
 .txvia.com
 .underlords.com
 .unfiltered.news
-.urchin.com
 .us-west-2.amazonaws.com
 .useplannr.com
 .usercontent.dev

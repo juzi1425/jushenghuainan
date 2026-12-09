@@ -1,19 +1,16 @@
 # rule-hub · 海外代理 · Loon
 # 自动生成，请勿手改
-# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/ai.txt · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/streaming.txt · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/game.txt · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/global.txt · 修改日期 2026-12-10 02:02 (+0800)
+# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/ai.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/streaming.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/game.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/global.txt · 修改日期 2026-12-10 02:20 (+0800)
 
 DOMAIN,api.imem.app
 DOMAIN,api.swiftgram.app
 DOMAIN,audio4-ak-spotify-com.akamaized.net
-DOMAIN,browser-intake-datadoghq.com
-DOMAIN,cdn-spotify-experiments.conductrics.com
 DOMAIN,chat.openai.com.cdn.cloudflare.net
 DOMAIN,e13252.dscg.akamaiedge.net
-DOMAIN,h-netflix.online-metrix.net
 DOMAIN,heads-ak-spotify-com.akamaized.net
 DOMAIN,openai-api.arkoselabs.com
 DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
@@ -23,14 +20,10 @@ DOMAIN,servd-anthropic-website.b-cdn.net
 DOMAIN,spotify.com.edgesuite.net
 DOMAIN,spotify.map.fastly.net
 DOMAIN,spotify.map.fastlylb.net
-DOMAIN,static.cloudflareinsights.com
 DOMAIN,voice.telephony.goog
-DOMAIN-SUFFIX,0emm.com
 DOMAIN-SUFFIX,1e100.net
 DOMAIN-SUFFIX,1ucrs.com
 DOMAIN-SUFFIX,265.com
-DOMAIN-SUFFIX,2mdn-cn.net
-DOMAIN-SUFFIX,2mdn.net
 DOMAIN-SUFFIX,466453.com
 DOMAIN-SUFFIX,abc.xyz
 DOMAIN-SUFFIX,aboutfacebook.com
@@ -44,18 +37,7 @@ DOMAIN-SUFFIX,acheterdesfollowersinstagram.com
 DOMAIN-SUFFIX,acheterfollowersinstagram.com
 DOMAIN-SUFFIX,adgoogle.net
 DOMAIN-SUFFIX,admeld.com
-DOMAIN-SUFFIX,admob-cn.com
-DOMAIN-SUFFIX,admob.com
-DOMAIN-SUFFIX,ads-twitter.com
-DOMAIN-SUFFIX,adsense.com
-DOMAIN-SUFFIX,adsensecustomsearchads.com
-DOMAIN-SUFFIX,adsenseformobileapps.com
 DOMAIN-SUFFIX,advancediddetection.com
-DOMAIN-SUFFIX,advertisercommunity.com
-DOMAIN-SUFFIX,advertiserscommunity.com
-DOMAIN-SUFFIX,adwords-community.com
-DOMAIN-SUFFIX,adwords.com
-DOMAIN-SUFFIX,adwordsexpress.com
 DOMAIN-SUFFIX,ai.com
 DOMAIN-SUFFIX,airhorn.solutions
 DOMAIN-SUFFIX,airhornbot.com
@@ -70,11 +52,7 @@ DOMAIN-SUFFIX,androidtv.com
 DOMAIN-SUFFIX,angulardart.org
 DOMAIN-SUFFIX,anthropic.com
 DOMAIN-SUFFIX,api.ai
-DOMAIN-SUFFIX,api.statsig.com
 DOMAIN-SUFFIX,apigee.com
-DOMAIN-SUFFIX,app-analytics-services.com
-DOMAIN-SUFFIX,app-measurement-cn.com
-DOMAIN-SUFFIX,app-measurement.com
 DOMAIN-SUFFIX,app-measurement.net
 DOMAIN-SUFFIX,appbridge.ca
 DOMAIN-SUFFIX,appbridge.io
@@ -105,7 +83,6 @@ DOMAIN-SUFFIX,bigbeans.solutions
 DOMAIN-SUFFIX,bing.com
 DOMAIN-SUFFIX,bing.com.cn
 DOMAIN-SUFFIX,bing.net
-DOMAIN-SUFFIX,bingads.com
 DOMAIN-SUFFIX,bingagencyawards.com
 DOMAIN-SUFFIX,bingapistatistics.com
 DOMAIN-SUFFIX,bingsandbox.com
@@ -236,9 +213,6 @@ DOMAIN-SUFFIX,chromium.org
 DOMAIN-SUFFIX,chronicle.security
 DOMAIN-SUFFIX,chroniclesec.com
 DOMAIN-SUFFIX,claude.ai
-DOMAIN-SUFFIX,click-url.com
-DOMAIN-SUFFIX,clickserve.cc-dt.com
-DOMAIN-SUFFIX,clickserver.googleads.com
 DOMAIN-SUFFIX,client-api.arkoselabs.com
 DOMAIN-SUFFIX,cloudburstresearch.com
 DOMAIN-SUFFIX,cloudfunctions.net
@@ -253,12 +227,10 @@ DOMAIN-SUFFIX,componentkit.org
 DOMAIN-SUFFIX,conscrypt.com
 DOMAIN-SUFFIX,conscrypt.org
 DOMAIN-SUFFIX,contest.com
-DOMAIN-SUFFIX,cookiechoices.org
 DOMAIN-SUFFIX,cookielaw.org
 DOMAIN-SUFFIX,coova.com
 DOMAIN-SUFFIX,coova.net
 DOMAIN-SUFFIX,coova.org
-DOMAIN-SUFFIX,crashlytics.com
 DOMAIN-SUFFIX,crbug.com
 DOMAIN-SUFFIX,creativelab5.com
 DOMAIN-SUFFIX,crossmediapanel.com
@@ -271,7 +243,6 @@ DOMAIN-SUFFIX,dacebook.com
 DOMAIN-SUFFIX,dart.dev
 DOMAIN-SUFFIX,dartlang.org
 DOMAIN-SUFFIX,dartpad.dev
-DOMAIN-SUFFIX,dartsearch-cn.net
 DOMAIN-SUFFIX,dartsearch.net
 DOMAIN-SUFFIX,data-vocabulary.org
 DOMAIN-SUFFIX,dataliberation.org
@@ -316,13 +287,9 @@ DOMAIN-SUFFIX,dota2.com
 DOMAIN-SUFFIX,dota2.wmsj.cn
 DOMAIN-SUFFIX,dotfacebook.com
 DOMAIN-SUFFIX,dotfacebook.net
-DOMAIN-SUFFIX,doubleclick-cn.net
-DOMAIN-SUFFIX,doubleclick.com
-DOMAIN-SUFFIX,doubleclick.net
 DOMAIN-SUFFIX,draftjs.org
 DOMAIN-SUFFIX,edge.steam-dns.top.comcast.net
 DOMAIN-SUFFIX,episodic.com
-DOMAIN-SUFFIX,events.statsigapi.net
 DOMAIN-SUFFIX,expresswifi.com
 DOMAIN-SUFFIX,f3b7q2p3.ssl.hwcdn.net
 DOMAIN-SUFFIX,f8.com
@@ -415,7 +382,6 @@ DOMAIN-SUFFIX,facebook30.com
 DOMAIN-SUFFIX,facebook30.net
 DOMAIN-SUFFIX,facebook30.org
 DOMAIN-SUFFIX,facebook4business.com
-DOMAIN-SUFFIX,facebookads.com
 DOMAIN-SUFFIX,facebookadvertisingsecrets.com
 DOMAIN-SUFFIX,facebookappcenter.info
 DOMAIN-SUFFIX,facebookappcenter.net
@@ -624,7 +590,6 @@ DOMAIN-SUFFIX,feacboo.com
 DOMAIN-SUFFIX,feacbook.com
 DOMAIN-SUFFIX,feacbooke.com
 DOMAIN-SUFFIX,feacebook.com
-DOMAIN-SUFFIX,featuregates.org
 DOMAIN-SUFFIX,fecbbok.com
 DOMAIN-SUFFIX,fecbooc.com
 DOMAIN-SUFFIX,fecbook.com
@@ -699,7 +664,6 @@ DOMAIN-SUFFIX,getmdl.io
 DOMAIN-SUFFIX,getoutline.org
 DOMAIN-SUFFIX,gfacecbook.com
 DOMAIN-SUFFIX,ggoogle.com
-DOMAIN-SUFFIX,ggpht.cn
 DOMAIN-SUFFIX,ggpht.com
 DOMAIN-SUFFIX,ghcr.io
 DOMAIN-SUFFIX,gipscorp.com
@@ -736,13 +700,10 @@ DOMAIN-SUFFIX,golang.com
 DOMAIN-SUFFIX,golang.net
 DOMAIN-SUFFIX,golang.org
 DOMAIN-SUFFIX,gonglchuangl.net
-DOMAIN-SUFFIX,gongyichuangyi.net
 DOMAIN-SUFFIX,goo.gl
 DOMAIN-SUFFIX,googel.com
 DOMAIN-SUFFIX,googil.com
 DOMAIN-SUFFIX,googl.com
-DOMAIN-SUFFIX,google-analytics-cn.com
-DOMAIN-SUFFIX,google-analytics.com
 DOMAIN-SUFFIX,google-syndication.com
 DOMAIN-SUFFIX,google.ad
 DOMAIN-SUFFIX,google.ae
@@ -940,10 +901,6 @@ DOMAIN-SUFFIX,google.vg
 DOMAIN-SUFFIX,google.vu
 DOMAIN-SUFFIX,google.ws
 DOMAIN-SUFFIX,googleacquisitionmigration.com
-DOMAIN-SUFFIX,googleadapis.com
-DOMAIN-SUFFIX,googleadservices-cn.com
-DOMAIN-SUFFIX,googleadservices.com
-DOMAIN-SUFFIX,googleanalytics.com
 DOMAIN-SUFFIX,googleapis-cn.com
 DOMAIN-SUFFIX,googleapis.cn
 DOMAIN-SUFFIX,googleapis.com
@@ -956,7 +913,6 @@ DOMAIN-SUFFIX,googlecapital.com
 DOMAIN-SUFFIX,googlecert.net
 DOMAIN-SUFFIX,googlecnapps.cn
 DOMAIN-SUFFIX,googlecode.com
-DOMAIN-SUFFIX,googlecommerce.com
 DOMAIN-SUFFIX,googlecompare.co.uk
 DOMAIN-SUFFIX,googledanmark.com
 DOMAIN-SUFFIX,googledomains.com
@@ -966,12 +922,9 @@ DOMAIN-SUFFIX,googleearth.com
 DOMAIN-SUFFIX,googlefiber.com
 DOMAIN-SUFFIX,googlefiber.net
 DOMAIN-SUFFIX,googlefinland.com
-DOMAIN-SUFFIX,googleflights-cn.net
 DOMAIN-SUFFIX,googlemail.com
 DOMAIN-SUFFIX,googlemaps.com
 DOMAIN-SUFFIX,googlemashups.com
-DOMAIN-SUFFIX,googleoptimize-cn.com
-DOMAIN-SUFFIX,googleoptimize.com
 DOMAIN-SUFFIX,googlepagecreator.com
 DOMAIN-SUFFIX,googlephotos.com
 DOMAIN-SUFFIX,googleplay.com
@@ -980,16 +933,7 @@ DOMAIN-SUFFIX,googlescholar.com
 DOMAIN-SUFFIX,googlesource.com
 DOMAIN-SUFFIX,googlestore.com
 DOMAIN-SUFFIX,googlesverige.com
-DOMAIN-SUFFIX,googlesyndication-cn.com
-DOMAIN-SUFFIX,googlesyndication.com
-DOMAIN-SUFFIX,googletagmanager-cn.com
-DOMAIN-SUFFIX,googletagmanager.com
-DOMAIN-SUFFIX,googletagservices-cn.com
-DOMAIN-SUFFIX,googletagservices.com
-DOMAIN-SUFFIX,googletraveladservices-cn.com
-DOMAIN-SUFFIX,googletraveladservices.com
 DOMAIN-SUFFIX,googleusercontent.com
-DOMAIN-SUFFIX,googlevads-cn.com
 DOMAIN-SUFFIX,googleventures.com
 DOMAIN-SUFFIX,googlevideo.com
 DOMAIN-SUFFIX,googlr.com
@@ -1010,7 +954,6 @@ DOMAIN-SUFFIX,gvt0.com
 DOMAIN-SUFFIX,gvt1-cn.com
 DOMAIN-SUFFIX,gvt1.com
 DOMAIN-SUFFIX,gvt2-cn.com
-DOMAIN-SUFFIX,gvt2.com
 DOMAIN-SUFFIX,gvt3.com
 DOMAIN-SUFFIX,gvt5.com
 DOMAIN-SUFFIX,gvt6.com
@@ -1289,8 +1232,6 @@ DOMAIN-SUFFIX,schema.org
 DOMAIN-SUFFIX,schemer.com
 DOMAIN-SUFFIX,screenwisetrends.com
 DOMAIN-SUFFIX,screenwisetrendspanel.com
-DOMAIN-SUFFIX,segment.io
-DOMAIN-SUFFIX,sentry.io
 DOMAIN-SUFFIX,shattered.io
 DOMAIN-SUFFIX,shopfacebook.com
 DOMAIN-SUFFIX,snapseed.com
@@ -1377,7 +1318,6 @@ DOMAIN-SUFFIX,telegram.org
 DOMAIN-SUFFIX,telegram.space
 DOMAIN-SUFFIX,telegramdownload.com
 DOMAIN-SUFFIX,telesco.pe
-DOMAIN-SUFFIX,tellapart.com
 DOMAIN-SUFFIX,tensorflow.org
 DOMAIN-SUFFIX,terragraph.com
 DOMAIN-SUFFIX,tfhub.dev
@@ -1418,7 +1358,6 @@ DOMAIN-SUFFIX,txcloud.net
 DOMAIN-SUFFIX,txvia.com
 DOMAIN-SUFFIX,underlords.com
 DOMAIN-SUFFIX,unfiltered.news
-DOMAIN-SUFFIX,urchin.com
 DOMAIN-SUFFIX,us-west-2.amazonaws.com
 DOMAIN-SUFFIX,useplannr.com
 DOMAIN-SUFFIX,usercontent.dev

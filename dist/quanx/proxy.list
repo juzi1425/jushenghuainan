@@ -1,20 +1,17 @@
 # rule-hub · 海外代理 · Quantumult X filter
 # 自动生成，请勿手改
 # 注意：QX 不支持 no-resolve，此处已剥离；HOST=DOMAIN, HOST-SUFFIX=DOMAIN-SUFFIX, IP6-CIDR=IP-CIDR6
-# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/ai.txt · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/streaming.txt · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/game.txt · 修改日期 2026-12-10 02:02 (+0800)
-# 来源：本仓库自建 sources/custom/global.txt · 修改日期 2026-12-10 02:02 (+0800)
+# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/ai.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/streaming.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/game.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：本仓库自建 sources/custom/global.txt · 修改日期 2026-12-10 02:20 (+0800)
 
 HOST,api.imem.app
 HOST,api.swiftgram.app
 HOST,audio4-ak-spotify-com.akamaized.net
-HOST,browser-intake-datadoghq.com
-HOST,cdn-spotify-experiments.conductrics.com
 HOST,chat.openai.com.cdn.cloudflare.net
 HOST,e13252.dscg.akamaiedge.net
-HOST,h-netflix.online-metrix.net
 HOST,heads-ak-spotify-com.akamaized.net
 HOST,openai-api.arkoselabs.com
 HOST,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
@@ -24,14 +21,10 @@ HOST,servd-anthropic-website.b-cdn.net
 HOST,spotify.com.edgesuite.net
 HOST,spotify.map.fastly.net
 HOST,spotify.map.fastlylb.net
-HOST,static.cloudflareinsights.com
 HOST,voice.telephony.goog
-HOST-SUFFIX,0emm.com
 HOST-SUFFIX,1e100.net
 HOST-SUFFIX,1ucrs.com
 HOST-SUFFIX,265.com
-HOST-SUFFIX,2mdn-cn.net
-HOST-SUFFIX,2mdn.net
 HOST-SUFFIX,466453.com
 HOST-SUFFIX,abc.xyz
 HOST-SUFFIX,aboutfacebook.com
@@ -45,18 +38,7 @@ HOST-SUFFIX,acheterdesfollowersinstagram.com
 HOST-SUFFIX,acheterfollowersinstagram.com
 HOST-SUFFIX,adgoogle.net
 HOST-SUFFIX,admeld.com
-HOST-SUFFIX,admob-cn.com
-HOST-SUFFIX,admob.com
-HOST-SUFFIX,ads-twitter.com
-HOST-SUFFIX,adsense.com
-HOST-SUFFIX,adsensecustomsearchads.com
-HOST-SUFFIX,adsenseformobileapps.com
 HOST-SUFFIX,advancediddetection.com
-HOST-SUFFIX,advertisercommunity.com
-HOST-SUFFIX,advertiserscommunity.com
-HOST-SUFFIX,adwords-community.com
-HOST-SUFFIX,adwords.com
-HOST-SUFFIX,adwordsexpress.com
 HOST-SUFFIX,ai.com
 HOST-SUFFIX,airhorn.solutions
 HOST-SUFFIX,airhornbot.com
@@ -71,11 +53,7 @@ HOST-SUFFIX,androidtv.com
 HOST-SUFFIX,angulardart.org
 HOST-SUFFIX,anthropic.com
 HOST-SUFFIX,api.ai
-HOST-SUFFIX,api.statsig.com
 HOST-SUFFIX,apigee.com
-HOST-SUFFIX,app-analytics-services.com
-HOST-SUFFIX,app-measurement-cn.com
-HOST-SUFFIX,app-measurement.com
 HOST-SUFFIX,app-measurement.net
 HOST-SUFFIX,appbridge.ca
 HOST-SUFFIX,appbridge.io
@@ -106,7 +84,6 @@ HOST-SUFFIX,bigbeans.solutions
 HOST-SUFFIX,bing.com
 HOST-SUFFIX,bing.com.cn
 HOST-SUFFIX,bing.net
-HOST-SUFFIX,bingads.com
 HOST-SUFFIX,bingagencyawards.com
 HOST-SUFFIX,bingapistatistics.com
 HOST-SUFFIX,bingsandbox.com
@@ -237,9 +214,6 @@ HOST-SUFFIX,chromium.org
 HOST-SUFFIX,chronicle.security
 HOST-SUFFIX,chroniclesec.com
 HOST-SUFFIX,claude.ai
-HOST-SUFFIX,click-url.com
-HOST-SUFFIX,clickserve.cc-dt.com
-HOST-SUFFIX,clickserver.googleads.com
 HOST-SUFFIX,client-api.arkoselabs.com
 HOST-SUFFIX,cloudburstresearch.com
 HOST-SUFFIX,cloudfunctions.net
@@ -254,12 +228,10 @@ HOST-SUFFIX,componentkit.org
 HOST-SUFFIX,conscrypt.com
 HOST-SUFFIX,conscrypt.org
 HOST-SUFFIX,contest.com
-HOST-SUFFIX,cookiechoices.org
 HOST-SUFFIX,cookielaw.org
 HOST-SUFFIX,coova.com
 HOST-SUFFIX,coova.net
 HOST-SUFFIX,coova.org
-HOST-SUFFIX,crashlytics.com
 HOST-SUFFIX,crbug.com
 HOST-SUFFIX,creativelab5.com
 HOST-SUFFIX,crossmediapanel.com
@@ -272,7 +244,6 @@ HOST-SUFFIX,dacebook.com
 HOST-SUFFIX,dart.dev
 HOST-SUFFIX,dartlang.org
 HOST-SUFFIX,dartpad.dev
-HOST-SUFFIX,dartsearch-cn.net
 HOST-SUFFIX,dartsearch.net
 HOST-SUFFIX,data-vocabulary.org
 HOST-SUFFIX,dataliberation.org
@@ -317,13 +288,9 @@ HOST-SUFFIX,dota2.com
 HOST-SUFFIX,dota2.wmsj.cn
 HOST-SUFFIX,dotfacebook.com
 HOST-SUFFIX,dotfacebook.net
-HOST-SUFFIX,doubleclick-cn.net
-HOST-SUFFIX,doubleclick.com
-HOST-SUFFIX,doubleclick.net
 HOST-SUFFIX,draftjs.org
 HOST-SUFFIX,edge.steam-dns.top.comcast.net
 HOST-SUFFIX,episodic.com
-HOST-SUFFIX,events.statsigapi.net
 HOST-SUFFIX,expresswifi.com
 HOST-SUFFIX,f3b7q2p3.ssl.hwcdn.net
 HOST-SUFFIX,f8.com
@@ -416,7 +383,6 @@ HOST-SUFFIX,facebook30.com
 HOST-SUFFIX,facebook30.net
 HOST-SUFFIX,facebook30.org
 HOST-SUFFIX,facebook4business.com
-HOST-SUFFIX,facebookads.com
 HOST-SUFFIX,facebookadvertisingsecrets.com
 HOST-SUFFIX,facebookappcenter.info
 HOST-SUFFIX,facebookappcenter.net
@@ -625,7 +591,6 @@ HOST-SUFFIX,feacboo.com
 HOST-SUFFIX,feacbook.com
 HOST-SUFFIX,feacbooke.com
 HOST-SUFFIX,feacebook.com
-HOST-SUFFIX,featuregates.org
 HOST-SUFFIX,fecbbok.com
 HOST-SUFFIX,fecbooc.com
 HOST-SUFFIX,fecbook.com
@@ -700,7 +665,6 @@ HOST-SUFFIX,getmdl.io
 HOST-SUFFIX,getoutline.org
 HOST-SUFFIX,gfacecbook.com
 HOST-SUFFIX,ggoogle.com
-HOST-SUFFIX,ggpht.cn
 HOST-SUFFIX,ggpht.com
 HOST-SUFFIX,ghcr.io
 HOST-SUFFIX,gipscorp.com
@@ -737,13 +701,10 @@ HOST-SUFFIX,golang.com
 HOST-SUFFIX,golang.net
 HOST-SUFFIX,golang.org
 HOST-SUFFIX,gonglchuangl.net
-HOST-SUFFIX,gongyichuangyi.net
 HOST-SUFFIX,goo.gl
 HOST-SUFFIX,googel.com
 HOST-SUFFIX,googil.com
 HOST-SUFFIX,googl.com
-HOST-SUFFIX,google-analytics-cn.com
-HOST-SUFFIX,google-analytics.com
 HOST-SUFFIX,google-syndication.com
 HOST-SUFFIX,google.ad
 HOST-SUFFIX,google.ae
@@ -941,10 +902,6 @@ HOST-SUFFIX,google.vg
 HOST-SUFFIX,google.vu
 HOST-SUFFIX,google.ws
 HOST-SUFFIX,googleacquisitionmigration.com
-HOST-SUFFIX,googleadapis.com
-HOST-SUFFIX,googleadservices-cn.com
-HOST-SUFFIX,googleadservices.com
-HOST-SUFFIX,googleanalytics.com
 HOST-SUFFIX,googleapis-cn.com
 HOST-SUFFIX,googleapis.cn
 HOST-SUFFIX,googleapis.com
@@ -957,7 +914,6 @@ HOST-SUFFIX,googlecapital.com
 HOST-SUFFIX,googlecert.net
 HOST-SUFFIX,googlecnapps.cn
 HOST-SUFFIX,googlecode.com
-HOST-SUFFIX,googlecommerce.com
 HOST-SUFFIX,googlecompare.co.uk
 HOST-SUFFIX,googledanmark.com
 HOST-SUFFIX,googledomains.com
@@ -967,12 +923,9 @@ HOST-SUFFIX,googleearth.com
 HOST-SUFFIX,googlefiber.com
 HOST-SUFFIX,googlefiber.net
 HOST-SUFFIX,googlefinland.com
-HOST-SUFFIX,googleflights-cn.net
 HOST-SUFFIX,googlemail.com
 HOST-SUFFIX,googlemaps.com
 HOST-SUFFIX,googlemashups.com
-HOST-SUFFIX,googleoptimize-cn.com
-HOST-SUFFIX,googleoptimize.com
 HOST-SUFFIX,googlepagecreator.com
 HOST-SUFFIX,googlephotos.com
 HOST-SUFFIX,googleplay.com
@@ -981,16 +934,7 @@ HOST-SUFFIX,googlescholar.com
 HOST-SUFFIX,googlesource.com
 HOST-SUFFIX,googlestore.com
 HOST-SUFFIX,googlesverige.com
-HOST-SUFFIX,googlesyndication-cn.com
-HOST-SUFFIX,googlesyndication.com
-HOST-SUFFIX,googletagmanager-cn.com
-HOST-SUFFIX,googletagmanager.com
-HOST-SUFFIX,googletagservices-cn.com
-HOST-SUFFIX,googletagservices.com
-HOST-SUFFIX,googletraveladservices-cn.com
-HOST-SUFFIX,googletraveladservices.com
 HOST-SUFFIX,googleusercontent.com
-HOST-SUFFIX,googlevads-cn.com
 HOST-SUFFIX,googleventures.com
 HOST-SUFFIX,googlevideo.com
 HOST-SUFFIX,googlr.com
@@ -1011,7 +955,6 @@ HOST-SUFFIX,gvt0.com
 HOST-SUFFIX,gvt1-cn.com
 HOST-SUFFIX,gvt1.com
 HOST-SUFFIX,gvt2-cn.com
-HOST-SUFFIX,gvt2.com
 HOST-SUFFIX,gvt3.com
 HOST-SUFFIX,gvt5.com
 HOST-SUFFIX,gvt6.com
@@ -1290,8 +1233,6 @@ HOST-SUFFIX,schema.org
 HOST-SUFFIX,schemer.com
 HOST-SUFFIX,screenwisetrends.com
 HOST-SUFFIX,screenwisetrendspanel.com
-HOST-SUFFIX,segment.io
-HOST-SUFFIX,sentry.io
 HOST-SUFFIX,shattered.io
 HOST-SUFFIX,shopfacebook.com
 HOST-SUFFIX,snapseed.com
@@ -1378,7 +1319,6 @@ HOST-SUFFIX,telegram.org
 HOST-SUFFIX,telegram.space
 HOST-SUFFIX,telegramdownload.com
 HOST-SUFFIX,telesco.pe
-HOST-SUFFIX,tellapart.com
 HOST-SUFFIX,tensorflow.org
 HOST-SUFFIX,terragraph.com
 HOST-SUFFIX,tfhub.dev
@@ -1419,7 +1359,6 @@ HOST-SUFFIX,txcloud.net
 HOST-SUFFIX,txvia.com
 HOST-SUFFIX,underlords.com
 HOST-SUFFIX,unfiltered.news
-HOST-SUFFIX,urchin.com
 HOST-SUFFIX,us-west-2.amazonaws.com
 HOST-SUFFIX,useplannr.com
 HOST-SUFFIX,usercontent.dev
