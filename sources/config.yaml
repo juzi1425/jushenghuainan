@@ -5,7 +5,7 @@
 
 # 【必改】你的 GitHub 仓库，格式 owner/repo（全小写，不含空格）
 # build.py 会用它拼出所有 Raw 链接，改这一行 = 全站链接更新
-repo: "OWNER/REPO"
+repo: "juzi1425/jushenghuainan"
 
 # 分支名，默认 main
 branch: "main"
