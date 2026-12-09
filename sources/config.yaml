@@ -5,7 +5,7 @@
 
 # 【必改】你的 GitHub 仓库，格式 owner/repo（全小写，不含空格）
 # build.py 会用它拼出所有 Raw 链接，改这一行 = 全站链接更新
-repo: "juzi1425/jushenghuainan"
+repo: "OWNER/REPO"
 
 # 分支名，默认 main
 branch: "main"
@@ -22,6 +22,30 @@ ip_no_resolve: true
 # 单次构建允许的上游规则数跌幅比例，低于此比例视为上游异常并中止构建
 # 0.3 表示「新数量 < 上次成功数量的 30%」就判定异常
 shrink_guard_ratio: 0.3
+
+# ------------------------------------------------------------
+# 上游元信息（用于自动生成 CREDITS.md 与每份产物头部的来源声明）
+# 键必须与 sources 里 URL 的 owner/repo 完全一致，否则会被标成「未声明」
+#   license      许可证名称：GPL-3.0 / GPL-2.0 / MIT；确认不了就写「未声明」
+#   license_url  许可证原文链接（写进 CREDITS.md 的「LICENSE 原文」列）
+# 新增上游时，记得在这里补一条，否则报告里会提示「未登记」
+# ------------------------------------------------------------
+upstreams:
+  TG-Twilight/AWAvenue-Ads-Rule:
+    name: AWAvenue-Ads-Rule
+    author: TG-Twilight
+    license: GPL-3.0
+    license_url: "https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/main/LICENSE"
+  privacy-protection-tools/anti-AD:
+    name: anti-AD
+    author: gently
+    license: MIT
+    license_url: "https://github.com/privacy-protection-tools/anti-AD/blob/master/LICENSE"
+  blackmatrix7/ios_rule_script:
+    name: ios_rule_script
+    author: blackmatrix7
+    license: GPL-2.0
+    license_url: "https://github.com/blackmatrix7/ios_rule_script/blob/master/LICENSE"
 
 # ------------------------------------------------------------
 # 分类定义

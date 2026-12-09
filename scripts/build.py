@@ -843,6 +843,170 @@ def write_text(path: Path, text: str) -> None:
         fh.write(text)
 
 
+# ---------------------------------------------------------------- 来源与许可
+
+GITHUB_RE = re.compile(
+    r"(?:raw\.githubusercontent\.com|github\.com)/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)"
+)
+
+MODIFY_NOTE = "已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换"
+
+
+def parse_github_repo(url: str) -> Optional[str]:
+    """从规则集 URL 反推 owner/repo。"""
+    match = GITHUB_RE.search(url or "")
+    if not match:
+        return None
+    owner, repo = match.group(1), match.group(2)
+    if repo.endswith(".git"):
+        repo = repo[:-4]
+    return f"{owner}/{repo}"
+
+
+def upstream_registry(cfg: dict) -> Dict[str, dict]:
+    raw = cfg.get("upstreams") or {}
+    return {str(k): (v if isinstance(v, dict) else {}) for k, v in raw.items()}
+
+
+def upstream_license(reg: Dict[str, dict], repo: str) -> str:
+    return str(reg.get(repo, {}).get("license") or "未声明")
+
+
+def category_repos(c: CategoryResult) -> List[str]:
+    seen: List[str] = []
+    for s in c.sources:
+        repo = parse_github_repo(s.url)
+        if repo and repo not in seen:
+            seen.append(repo)
+    return seen
+
+
+def category_provenance(c: CategoryResult, cfg: dict, date_str: str) -> List[str]:
+    """产物头部的来源声明：GPL 要求标注「改过」和「改的日期」。"""
+    reg = upstream_registry(cfg)
+    lines: List[str] = []
+    for repo in category_repos(c):
+        lines.append(
+            f"# 来源：{repo}（{upstream_license(reg, repo)}）· {MODIFY_NOTE} · 修改日期 {date_str}"
+        )
+    if any(s.origin == "local" for s in c.sources) or not category_repos(c):
+        lines.append(f"# 来源：本仓库自建 sources/custom/{c.cid}.txt · 修改日期 {date_str}")
+    return lines
+
+
+def build_credits(results: Sequence[CategoryResult], cfg: dict, date_str: str) -> str:
+    reg = upstream_registry(cfg)
+    usage: Dict[str, dict] = {}
+    for c in results:
+        for s in c.sources:
+            repo = parse_github_repo(s.url)
+            if not repo:
+                continue
+            entry = usage.setdefault(repo, {"cats": [], "count": 0})
+            if c.cid not in entry["cats"]:
+                entry["cats"].append(c.cid)
+            entry["count"] += s.parsed
+
+    lines = [
+        "# 来源与致谢",
+        "",
+        "> 本文件由 `scripts/build.py` **自动生成，请勿手改**。",
+        "> 新增上游时，请同时在 `sources/config.yaml` 的 `upstreams:` 里补一条元信息。",
+        "",
+        f"构建时间：`{date_str}`",
+        "",
+        "本仓库不生产规则内容，只做**聚合、清洗与格式转换**。",
+        "以下上游的版权归各自作者所有，本仓库按各自许可证分发其衍生规则集。",
+        "",
+        "## 一、上游清单",
+        "",
+        "| 上游仓库 | 名称 | 作者 | 许可证 | LICENSE 原文 | 引用分类 | 解析条数 |",
+        "|---|---|---|---|---|---|---:|",
+    ]
+    for repo in sorted(usage):
+        meta = reg.get(repo, {})
+        name = str(meta.get("name") or repo.split("/")[-1])
+        author = str(meta.get("author") or repo.split("/")[0])
+        lic = upstream_license(reg, repo)
+        lic_url = str(meta.get("license_url") or f"https://github.com/{repo}")
+        cats = "、".join(f"`{x}`" for x in usage[repo]["cats"])
+        lines.append(
+            f"| [{repo}](https://github.com/{repo}) | {name} | {author} | "
+            f"{lic} | [原文]({lic_url}) | {cats} | {usage[repo]['count']} |"
+        )
+
+    unknown = [r for r in usage if r not in reg]
+    if unknown:
+        lines += ["", "⚠️ 以下上游尚未在 `config.yaml` 的 `upstreams:` 里登记，按「未声明」处理：", ""]
+        for repo in unknown:
+            lines.append(f"- `{repo}`")
+
+    lines += [
+        "",
+        "## 二、各分类的许可证归属",
+        "",
+        "| 分类 | 产物前缀 | 血缘 | 适用许可证 |",
+        "|---|---|---|---|",
+    ]
+    conflicts: List[str] = []
+    for c in results:
+        repos = category_repos(c)
+        if not repos:
+            lineage, lic = "本仓库自建", "GPL-3.0"
+        else:
+            parts = [f"{r.split('/')[-1]}（{upstream_license(reg, r)}）" for r in repos]
+            lineage = " + ".join(parts)
+            lics = {upstream_license(reg, r) for r in repos}
+            if "GPL-3.0" in lics and "GPL-2.0" in lics:
+                lic = "⚠️ 冲突（GPL-2.0 与 GPL-3.0 不可合并）"
+                conflicts.append(c.cid)
+            elif "GPL-3.0" in lics:
+                lic = "GPL-3.0"
+            elif "GPL-2.0" in lics:
+                lic = "GPL-2.0"
+            elif lics == {"MIT"}:
+                lic = "MIT"
+            else:
+                lic = " + ".join(sorted(lics))
+        lines.append(f"| {c.name} | `{c.cid}` | {lineage} | {lic} |")
+
+    if conflicts:
+        lines += [
+            "",
+            f"⚠️ 分类 `{'`, `'.join(conflicts)}` 同时包含 GPL-2.0 与 GPL-3.0 的上游，"
+            "许可证冲突，必须拆分成不同分类或移除其中一个上游。",
+        ]
+
+    lines += [
+        "",
+        "## 三、修改声明",
+        "",
+        "上游规则集在本仓库构建时均被**修改**（GPL-2.0 §2(a) / GPL-3.0 §5(a) 要求标注）：",
+        "",
+        "1. 精确去重",
+        "2. 父域吸收压缩（`.example.com` 吸收 `a.example.com`）",
+        "3. 白名单剔除",
+        "4. 格式转换（Surge DOMAIN-SET / RULE-SET、Mihomo YAML、Quantumult X filter、Loon、Shadowrocket）",
+        "",
+        "每份产物文件的头部都带来源与修改日期；逐次统计见 `dist/build-report.md`。",
+        "",
+        "## 四、许可证分区说明",
+        "",
+        "本仓库为**聚合分发（aggregate）**，不同产物文件适用不同许可证：",
+        "",
+        "- GPL-3.0 与 GPL-2.0 **互不兼容**，因此不会把这两类上游的规则合并进同一份产物文件；",
+        "- MIT 与 GPL 兼容，可并入 GPL 产物；",
+        "- 根目录 `LICENSE`（GPL-3.0）覆盖 `scripts/`、`sources/` 中的原创部分。",
+        "",
+        "## 五、权利声明",
+        "",
+        "本仓库不对任何上游规则内容主张著作权。",
+        "若权利人认为本仓库的聚合方式不妥，请提交 Issue，会在 24 小时内移除相关分类或文件。",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def surge_domain_lines(rules: Iterable[Rule]) -> List[str]:
     out = []
     for r in rules:
@@ -974,6 +1138,18 @@ def build_module(
     lines.append("")
     lines.append("# 由 rule-hub 自动生成，请勿手改")
     lines.append("# 优先级说明：模块 [Rule] 会被 Surge 插到主配置规则表的最顶端")
+    _reg = upstream_registry(cfg)
+    _repos: List[str] = []
+    for _c in cats:
+        for _r in category_repos(_c):
+            if _r not in _repos:
+                _repos.append(_r)
+    if _repos:
+        lines.append(
+            "# 上游："
+            + "、".join(f"{r}（{upstream_license(_reg, r)}）" for r in _repos)
+            + " · 已修改（去重/父域压缩/白名单剔除/格式转换）"
+        )
     lines.append("")
     lines.append("[Rule]")
 
@@ -1236,6 +1412,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "surge": {}, "mihomo": {}, "quanx": {}, "loon": {}, "shadowrocket": {}
     }
 
+    # ---------- 来源声明（每个分类算一次）
+    prov: Dict[str, List[str]] = {c.cid: category_provenance(c, cfg, date_str) for c in results}
+
     # ---------- Surge
     for c in results:
         ds = c.domain_rules
@@ -1245,6 +1424,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 f"# rule-hub · {c.name} · DOMAIN-SET（纯域名）",
                 "# 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/",
                 f"# 条目数：{len(ds)}",
+                *prov[c.cid],
                 "",
             ]
             body.extend(surge_domain_lines(ds))
@@ -1254,6 +1434,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 f"# rule-hub · {c.name} · RULE-SET",
                 "# 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/",
                 f"# 条目数：{len(rs)}",
+                *prov[c.cid],
                 "",
             ]
             body.extend(surge_rule_lines(rs, ip_no_resolve))
@@ -1281,6 +1462,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             body = [
                 f"# rule-hub · {c.name} · behavior: domain",
                 "# 自动生成，请勿手改",
+                *prov[c.cid],
                 "payload:",
             ]
             body.extend(mihomo_domain_lines(ds))
@@ -1302,6 +1484,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 body = [
                     f"# rule-hub · {c.name} · behavior: classical",
                     "# 自动生成，请勿手改",
+                    *prov[c.cid],
                     "payload:",
                 ]
                 body.extend(mihomo_classical_lines(supported, ip_no_resolve))
@@ -1336,6 +1519,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             f"# rule-hub · {c.name} · Quantumult X filter",
             "# 自动生成，请勿手改",
             "# 注意：QX 不支持 no-resolve，此处已剥离；HOST=DOMAIN, HOST-SUFFIX=DOMAIN-SUFFIX, IP6-CIDR=IP-CIDR6",
+            *prov[c.cid],
             "",
         ]
         body.extend(quanx_lines(supported))
@@ -1352,6 +1536,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             body = [
                 f"# rule-hub · {c.name} · {PLATFORM_LABEL[platform]}",
                 "# 自动生成，请勿手改",
+                *prov[c.cid],
                 "",
             ]
             body.extend(surge_rule_lines(supported, ip_no_resolve))
@@ -1365,6 +1550,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         DIST_DIR / "build-report.md",
         write_report(results, cfg, date_str, platform_skips, alerts),
     )
+
+    # ---------- 来源与致谢（自动生成）
+    write_text(DIST_DIR / "CREDITS.md", build_credits(results, cfg, date_str))
 
     # ---------- 状态文件
     final_total = sum(len(c.rules) for c in results)
