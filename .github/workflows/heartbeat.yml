@@ -1,0 +1,70 @@
+name: Heartbeat
+
+# 目的：GitHub 对公开仓库有「连续 60 天无活动则自动停用定时任务」的策略，
+# 而且不通知。这里每月产生一条极小的提交，让仓库保持活跃。
+# 不动规则、不动 dist、不动任何订阅地址。
+
+on:
+  # 每月 1 日 UTC 20:37（北京时间 2 日 04:37）
+  schedule:
+    - cron: "37 20 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: heartbeat
+  cancel-in-progress: true
+
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 更新心跳时间
+        run: |
+          NOW_UTC=$(date -u '+%Y-%m-%d %H:%M UTC')
+          NOW_BJ=$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')
+          cat > HEARTBEAT.md <<'EOF'
+          # 仓库心跳
+
+          本文件由 `.github/workflows/heartbeat.yml` 每月自动更新一次。
+
+          ## 为什么需要它
+
+          GitHub 对**公开仓库**的策略是：连续 **60 天没有仓库活动**时，
+          会自动停用所有定时任务（schedule），而且不会发通知。
+          一旦停用，`Update Rules` 就不再自动运行，规则会悄悄停在旧版本。
+
+          这里每月产生一条很小的提交，让仓库保持活跃。
+
+          ## 它不影响什么
+
+          - 不参与规则构建（`build.py` 完全不读它）
+          - 不影响 Surge 分流与匹配
+          - 不改变任何订阅地址（7 个链接一个都没动）
+          - 不触发 `Update Rules`（那个工作流只监听 `sources/**`、`scripts/**`）
+          EOF
+          printf '\n## 记录\n\n上次心跳：`%s`（北京时间 %s）\n' "$NOW_UTC" "$NOW_BJ" >> HEARTBEAT.md
+
+      - name: 提交
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add HEARTBEAT.md
+
+          if git diff --cached --quiet; then
+            echo "心跳内容无变化，跳过提交"
+            exit 0
+          fi
+
+          BJ=$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')
+          git commit -m "chore(maintenance): 心跳 ${BJ}"
+          git push
