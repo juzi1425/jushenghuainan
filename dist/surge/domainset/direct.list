@@ -1,9 +1,9 @@
 # rule-hub · 直连（Apple + 国内） · DOMAIN-SET（纯域名）
 # 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/
 # 条目数：5063
-# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-10 02:20 (+0800)
-# 来源：本仓库自建 sources/custom/apple.txt · 修改日期 2026-12-10 02:20 (+0800)
-# 来源：本仓库自建 sources/custom/cn.txt · 修改日期 2026-12-10 02:20 (+0800)
+# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-11 00:41 (+0800)
+# 来源：本仓库自建 sources/custom/apple.txt · 修改日期 2026-12-11 00:41 (+0800)
+# 来源：本仓库自建 sources/custom/cn.txt · 修改日期 2026-12-11 00:41 (+0800)
 
 analytics.strava.com
 apple-events.akamaized.net

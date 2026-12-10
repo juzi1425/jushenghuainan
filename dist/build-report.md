@@ -1,17 +1,17 @@
 # 构建报告
 
-- 构建时间：`2026-12-10 02:20 (+0800)`
+- 构建时间：`2026-12-11 00:41 (+0800)`
 - 仓库：`juzi1425/jushenghuainan` / 分支 `main`
 - 上游更新间隔：86400 秒
 
-**最终规则总数：110,419 条**
+**最终规则总数：110,418 条**
 
 ## 一、分类总览
 
 | 分类 | 默认策略 | 上游条数 | 去重 | 父域吸收 | 白名单剔除 | 跨分类 | 域名条目 | 其它条目 | 最终 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 个人白名单 `whitelist` | DIRECT | 6 | 0 | 0 | 0 | 0 | 6 | 0 | **6** |
-| 拦截（STUN + 去广告） `block` | REJECT | 103556 | 738 | 281 | 16 | 0 | 102518 | 3 | **102521** |
+| 拦截（STUN + 去广告） `block` | REJECT | 103555 | 738 | 281 | 16 | 0 | 102517 | 3 | **102520** |
 | 海外代理 `proxy` | Proxy | 2913 | 6 | 18 | 0 | 61 | 1598 | 1230 | **2828** |
 | 直连（Apple + 国内） `direct` | DIRECT | 5251 | 5 | 62 | 0 | 120 | 5063 | 1 | **5064** |
 
@@ -21,7 +21,7 @@
 |---|---|---|---:|---:|
 | block | `https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/mai...` | 联网 | 980 | 0 |
 | block | `https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/...` | 联网 | 102453 | 0 |
-| block | `本仓库自建 sources/custom/adblock.txt` | 本地 | 121 | 0 |
+| block | `本仓库自建 sources/custom/adblock.txt` | 本地 | 120 | 0 |
 | block | `本仓库自建 sources/custom/stun.txt` | 本地 | 2 | 0 |
 | proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 35 | 0 |
 | proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 3 | 0 |
