@@ -1,10 +1,10 @@
 # rule-hub · 海外代理 · Shadowrocket
 # 自动生成，请勿手改
-# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-11 00:41 (+0800)
-# 来源：本仓库自建 sources/custom/ai.txt · 修改日期 2026-12-11 00:41 (+0800)
-# 来源：本仓库自建 sources/custom/streaming.txt · 修改日期 2026-12-11 00:41 (+0800)
-# 来源：本仓库自建 sources/custom/game.txt · 修改日期 2026-12-11 00:41 (+0800)
-# 来源：本仓库自建 sources/custom/global.txt · 修改日期 2026-12-11 00:41 (+0800)
+# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-11 18:21 (+0800)
+# 来源：本仓库自建 sources/custom/ai.txt · 修改日期 2026-12-11 18:21 (+0800)
+# 来源：本仓库自建 sources/custom/streaming.txt · 修改日期 2026-12-11 18:21 (+0800)
+# 来源：本仓库自建 sources/custom/game.txt · 修改日期 2026-12-11 18:21 (+0800)
+# 来源：本仓库自建 sources/custom/global.txt · 修改日期 2026-12-11 18:21 (+0800)
 
 DOMAIN,api.imem.app
 DOMAIN,api.swiftgram.app

@@ -1,7 +1,7 @@
 # rule-hub · 个人白名单 · Quantumult X filter
 # 自动生成，请勿手改
 # 注意：QX 不支持 no-resolve，此处已剥离；HOST=DOMAIN, HOST-SUFFIX=DOMAIN-SUFFIX, IP6-CIDR=IP-CIDR6
-# 来源：本仓库自建 sources/whitelist.txt · 修改日期 2026-12-11 00:41 (+0800)
+# 来源：本仓库自建 sources/whitelist.txt · 修改日期 2026-12-11 18:21 (+0800)
 
 HOST-SUFFIX,activity.windows.com
 HOST-SUFFIX,cnzz.com

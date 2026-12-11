@@ -4,7 +4,7 @@
 #!arguments=proxy_policy:Proxy,direct_policy:DIRECT
 #!arguments-desc=按需改成你主配置里的策略组名。海外代理=proxy_policy；直连（Apple + 国内）=direct_policy
 #!requirement=SYSTEM = 'iOS' || SYSTEM = 'macOS'
-#!date=2026-12-11 00:41 (+0800)
+#!date=2026-12-11 18:21 (+0800)
 
 # 由 rule-hub 自动生成，请勿手改
 # 优先级说明：模块 [Rule] 会被 Surge 插到主配置规则表的最顶端

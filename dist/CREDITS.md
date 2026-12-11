@@ -3,7 +3,7 @@
 > 本文件由 `scripts/build.py` **自动生成，请勿手改**。
 > 新增上游时，请同时在 `sources/config.yaml` 的 `upstreams:` 里补一条元信息。
 
-构建时间：`2026-12-11 00:41 (+0800)`
+构建时间：`2026-12-11 18:21 (+0800)`
 
 本仓库不生产规则内容，只做**聚合、清洗与格式转换**。
 以下上游的版权归各自作者所有，本仓库按各自许可证分发其衍生规则集。
@@ -14,7 +14,7 @@
 |---|---|---|---|---|---|---:|
 | [TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) | AWAvenue-Ads-Rule | TG-Twilight | GPL-3.0 | [原文](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/main/LICENSE) | `block` | 980 |
 | [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) | ios_rule_script | blackmatrix7 | GPL-2.0 | [原文](https://github.com/blackmatrix7/ios_rule_script/blob/master/LICENSE) | `proxy`、`direct` | 8158 |
-| [privacy-protection-tools/anti-AD](https://github.com/privacy-protection-tools/anti-AD) | anti-AD | gently | MIT | [原文](https://github.com/privacy-protection-tools/anti-AD/blob/master/LICENSE) | `block` | 102453 |
+| [privacy-protection-tools/anti-AD](https://github.com/privacy-protection-tools/anti-AD) | anti-AD | gently | MIT | [原文](https://github.com/privacy-protection-tools/anti-AD/blob/master/LICENSE) | `block` | 103529 |
 
 ## 二、各分类的许可证归属
 
