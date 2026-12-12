@@ -1,7 +1,0 @@
-__pycache__/
-*.pyc
-.cache/upstream/
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
