@@ -1,10 +1,10 @@
 # rule-hub · 拦截（STUN + 去广告） · Quantumult X filter
 # 自动生成，请勿手改
 # 注意：QX 不支持 no-resolve，此处已剥离；HOST=DOMAIN, HOST-SUFFIX=DOMAIN-SUFFIX, IP6-CIDR=IP-CIDR6
-# 来源：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-17 09:26 (+0800)
-# 来源：privacy-protection-tools/anti-AD（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-17 09:26 (+0800)
-# 来源：本仓库自建 sources/custom/adblock.txt · 修改日期 2026-12-17 09:26 (+0800)
-# 来源：本仓库自建 sources/custom/stun.txt · 修改日期 2026-12-17 09:26 (+0800)
+# 来源：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-18 07:40 (+0800)
+# 来源：privacy-protection-tools/anti-AD（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-18 07:40 (+0800)
+# 来源：本仓库自建 sources/custom/adblock.txt · 修改日期 2026-12-18 07:40 (+0800)
+# 来源：本仓库自建 sources/custom/stun.txt · 修改日期 2026-12-18 07:40 (+0800)
 
 HOST,i.snssdk.com
 HOST,is.snssdk.com
@@ -18523,7 +18523,6 @@ HOST-SUFFIX,click.mail.thecarousell.com
 HOST-SUFFIX,click.mail.theknot.com
 HOST-SUFFIX,click.marketing.carousell.com
 HOST-SUFFIX,click.moselo.com
-HOST-SUFFIX,click.mz.simba.taobao.com
 HOST-SUFFIX,click.nudevista.com
 HOST-SUFFIX,click.oneplus.cn
 HOST-SUFFIX,click.pockee.com
@@ -18546,7 +18545,6 @@ HOST-SUFFIX,click.transactional.carousell.com
 HOST-SUFFIX,click.trycaviar.com
 HOST-SUFFIX,click.trycobble.com
 HOST-SUFFIX,click.tv.repubblica.it
-HOST-SUFFIX,click.tz.simba.taobao.com
 HOST-SUFFIX,click.union.vip.com
 HOST-SUFFIX,click.uol.com.br
 HOST-SUFFIX,click.uve.mobile.sina.cn
@@ -54927,7 +54925,6 @@ HOST-SUFFIX,mcjwsxoodhyxo.site
 HOST-SUFFIX,mckbpe.united-arrows.co.jp
 HOST-SUFFIX,mckiey.thun.com
 HOST-SUFFIX,mclean.f.360.cn
-HOST-SUFFIX,mclick.simba.taobao.com
 HOST-SUFFIX,mcloudglobal.com
 HOST-SUFFIX,mcmxgnbkvyypp.online
 HOST-SUFFIX,mcnfmjecjemgh.site

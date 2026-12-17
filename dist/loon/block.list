@@ -1,9 +1,9 @@
 # rule-hub · 拦截（STUN + 去广告） · Loon
 # 自动生成，请勿手改
-# 来源：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-17 09:26 (+0800)
-# 来源：privacy-protection-tools/anti-AD（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-17 09:26 (+0800)
-# 来源：本仓库自建 sources/custom/adblock.txt · 修改日期 2026-12-17 09:26 (+0800)
-# 来源：本仓库自建 sources/custom/stun.txt · 修改日期 2026-12-17 09:26 (+0800)
+# 来源：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-18 07:40 (+0800)
+# 来源：privacy-protection-tools/anti-AD（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-18 07:40 (+0800)
+# 来源：本仓库自建 sources/custom/adblock.txt · 修改日期 2026-12-18 07:40 (+0800)
+# 来源：本仓库自建 sources/custom/stun.txt · 修改日期 2026-12-18 07:40 (+0800)
 
 DOMAIN,i.snssdk.com
 DOMAIN,is.snssdk.com
@@ -18522,7 +18522,6 @@ DOMAIN-SUFFIX,click.mail.thecarousell.com
 DOMAIN-SUFFIX,click.mail.theknot.com
 DOMAIN-SUFFIX,click.marketing.carousell.com
 DOMAIN-SUFFIX,click.moselo.com
-DOMAIN-SUFFIX,click.mz.simba.taobao.com
 DOMAIN-SUFFIX,click.nudevista.com
 DOMAIN-SUFFIX,click.oneplus.cn
 DOMAIN-SUFFIX,click.pockee.com
@@ -18545,7 +18544,6 @@ DOMAIN-SUFFIX,click.transactional.carousell.com
 DOMAIN-SUFFIX,click.trycaviar.com
 DOMAIN-SUFFIX,click.trycobble.com
 DOMAIN-SUFFIX,click.tv.repubblica.it
-DOMAIN-SUFFIX,click.tz.simba.taobao.com
 DOMAIN-SUFFIX,click.union.vip.com
 DOMAIN-SUFFIX,click.uol.com.br
 DOMAIN-SUFFIX,click.uve.mobile.sina.cn
@@ -54926,7 +54924,6 @@ DOMAIN-SUFFIX,mcjwsxoodhyxo.site
 DOMAIN-SUFFIX,mckbpe.united-arrows.co.jp
 DOMAIN-SUFFIX,mckiey.thun.com
 DOMAIN-SUFFIX,mclean.f.360.cn
-DOMAIN-SUFFIX,mclick.simba.taobao.com
 DOMAIN-SUFFIX,mcloudglobal.com
 DOMAIN-SUFFIX,mcmxgnbkvyypp.online
 DOMAIN-SUFFIX,mcnfmjecjemgh.site

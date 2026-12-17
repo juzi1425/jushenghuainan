@@ -1,9 +1,9 @@
 # rule-hub · 拦截（STUN + 去广告） · behavior: domain
 # 自动生成，请勿手改
-# 来源：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-17 09:26 (+0800)
-# 来源：privacy-protection-tools/anti-AD（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-17 09:26 (+0800)
-# 来源：本仓库自建 sources/custom/adblock.txt · 修改日期 2026-12-17 09:26 (+0800)
-# 来源：本仓库自建 sources/custom/stun.txt · 修改日期 2026-12-17 09:26 (+0800)
+# 来源：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-18 07:40 (+0800)
+# 来源：privacy-protection-tools/anti-AD（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-18 07:40 (+0800)
+# 来源：本仓库自建 sources/custom/adblock.txt · 修改日期 2026-12-18 07:40 (+0800)
+# 来源：本仓库自建 sources/custom/stun.txt · 修改日期 2026-12-18 07:40 (+0800)
 payload:
   - "i.snssdk.com"
   - "is.snssdk.com"
@@ -18522,7 +18522,6 @@ payload:
   - "+.click.mail.theknot.com"
   - "+.click.marketing.carousell.com"
   - "+.click.moselo.com"
-  - "+.click.mz.simba.taobao.com"
   - "+.click.nudevista.com"
   - "+.click.oneplus.cn"
   - "+.click.pockee.com"
@@ -18545,7 +18544,6 @@ payload:
   - "+.click.trycaviar.com"
   - "+.click.trycobble.com"
   - "+.click.tv.repubblica.it"
-  - "+.click.tz.simba.taobao.com"
   - "+.click.union.vip.com"
   - "+.click.uol.com.br"
   - "+.click.uve.mobile.sina.cn"
@@ -54926,7 +54924,6 @@ payload:
   - "+.mckbpe.united-arrows.co.jp"
   - "+.mckiey.thun.com"
   - "+.mclean.f.360.cn"
-  - "+.mclick.simba.taobao.com"
   - "+.mcloudglobal.com"
   - "+.mcmxgnbkvyypp.online"
   - "+.mcnfmjecjemgh.site"
