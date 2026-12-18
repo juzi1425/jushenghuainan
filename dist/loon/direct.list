@@ -1,8 +1,8 @@
 # rule-hub · 直连（Apple + 国内） · Loon
 # 自动生成，请勿手改
-# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-18 07:40 (+0800)
-# 来源：本仓库自建 sources/custom/apple.txt · 修改日期 2026-12-18 07:40 (+0800)
-# 来源：本仓库自建 sources/custom/cn.txt · 修改日期 2026-12-18 07:40 (+0800)
+# 来源：blackmatrix7/ios_rule_script（GPL-2.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-19 01:39 (+0800)
+# 来源：本仓库自建 sources/custom/apple.txt · 修改日期 2026-12-19 01:39 (+0800)
+# 来源：本仓库自建 sources/custom/cn.txt · 修改日期 2026-12-19 01:39 (+0800)
 
 DOMAIN,analytics.strava.com
 DOMAIN,apple-events.akamaized.net
@@ -5068,3 +5068,4 @@ DOMAIN-SUFFIX,zuoyebang.com
 DOMAIN-SUFFIX,zybang.com
 DOMAIN-SUFFIX,zyh365.com
 DOMAIN-SUFFIX,zzdtec.com
+IP-CIDR,17.253.0.0/16,no-resolve

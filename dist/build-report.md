@@ -1,10 +1,10 @@
 # 构建报告
 
-- 构建时间：`2026-12-18 07:40 (+0800)`
+- 构建时间：`2026-12-19 01:39 (+0800)`
 - 仓库：`juzi1425/jushenghuainan` / 分支 `main`
 - 上游更新间隔：86400 秒
 
-**最终规则总数：110,690 条**
+**最终规则总数：110,691 条**
 
 ## 一、分类总览
 
@@ -13,7 +13,7 @@
 | 个人白名单 `whitelist` | DIRECT | 6 | 0 | 0 | 0 | 0 | 6 | 0 | **6** |
 | 拦截（STUN + 去广告） `block` | REJECT | 103827 | 738 | 281 | 16 | 0 | 102789 | 3 | **102792** |
 | 海外代理 `proxy` | Proxy | 2913 | 6 | 18 | 0 | 61 | 1598 | 1230 | **2828** |
-| 直连（Apple + 国内） `direct` | DIRECT | 5251 | 5 | 62 | 0 | 120 | 5063 | 1 | **5064** |
+| 直连（Apple + 国内） `direct` | DIRECT | 5252 | 5 | 62 | 0 | 120 | 5063 | 2 | **5065** |
 
 ## 二、上游拉取状态
 
@@ -44,7 +44,7 @@
 | proxy | `本仓库自建 sources/custom/global.txt` | 本地 | 0 | 0 |
 | direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 1559 | 0 |
 | direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 3689 | 0 |
-| direct | `本仓库自建 sources/custom/apple.txt` | 本地 | 0 | 0 |
+| direct | `本仓库自建 sources/custom/apple.txt` | 本地 | 1 | 0 |
 | direct | `本仓库自建 sources/custom/cn.txt` | 本地 | 3 | 0 |
 
 ## 三、不兼容规则跳过明细
