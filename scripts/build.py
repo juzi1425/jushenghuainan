@@ -1475,6 +1475,31 @@ def selftest() -> None:
     if len(parsed) != 1 or parsed[0].value != "sample.example.org":
         raise BuildError("自检失败：payload 段的 - 前缀解析错误")
 
+    # ④ verify_outputs 必须校验「传入的目录」（暂存），不能回退去读旧 dist
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        test_dir = Path(tmp)
+        test_cfg = {"repo": "SELFTEST/REPO", "branch": "main"}
+        (test_dir / "surge").mkdir(parents=True)
+        (test_dir / "surge" / "all.sgmodule").write_text(
+            "DOMAIN-SET,https://raw.githubusercontent.com/SELFTEST/REPO/main/"
+            "dist/surge/domainset/whitelist.list,DIRECT\n",
+            encoding="utf-8",
+        )
+        try:
+            verify_outputs(test_dir, test_cfg)
+        except BuildError:
+            pass
+        else:
+            raise BuildError("自检失败：verify_outputs 没有发现暂存目录缺文件")
+
+        (test_dir / "surge" / "domainset").mkdir(parents=True)
+        (test_dir / "surge" / "domainset" / "whitelist.list").write_text(
+            "example.com\n", encoding="utf-8"
+        )
+        verify_outputs(test_dir, test_cfg)
+
 
 def load_config(path: Path) -> dict:
     if not path.exists():
