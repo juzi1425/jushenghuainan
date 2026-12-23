@@ -24,6 +24,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import sys
 import time
 import urllib.error
@@ -1511,6 +1512,74 @@ def read_previous_state() -> dict:
     return {}
 
 
+def verify_outputs(dist_dir: Path, cfg: dict) -> None:
+    """校验产物自洽：Surge 模块与 Mihomo providers 引用的本仓库文件必须存在且至少一条有效规则。
+
+    只检查本次新生成的工作区产物，不去请求 main 上的 Raw（可能还是上一版）。
+    """
+    repo = str(cfg.get("repo") or "OWNER/REPO").strip()
+    branch = str(cfg.get("branch") or "main").strip()
+    prefix = f"https://raw.githubusercontent.com/{repo}/{branch}/"
+    problems: List[str] = []
+
+    def resolve(url: str) -> Optional[Path]:
+        url = url.strip().strip('"').strip("'")
+        if not url.startswith(prefix):
+            return None
+        rel = url[len(prefix):]
+        if not rel.startswith("dist/"):
+            return None
+        return ROOT / rel
+
+    def count_rules(path: Path, domain_set: bool) -> int:
+        n = 0
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or line == "payload:":
+                continue
+            if line.startswith("- "):
+                line = line[2:].strip().strip('"').strip("'")
+            if domain_set:
+                n += 1
+            elif line.split(",")[0] in TYPE_RANK:
+                n += 1
+        return n
+
+    # ① Surge 模块里的 DOMAIN-SET / RULE-SET 引用
+    for mod in sorted((dist_dir / "surge").glob("*.sgmodule")):
+        for raw in mod.read_text(encoding="utf-8").splitlines():
+            parts = [p.strip() for p in raw.split(",")]
+            if len(parts) < 2 or parts[0] not in ("DOMAIN-SET", "RULE-SET"):
+                continue
+            target = resolve(parts[1])
+            if target is None:
+                continue
+            if not target.exists():
+                problems.append(f"{mod.name}: 引用的文件不存在 → {parts[1]}")
+                continue
+            if count_rules(target, parts[0] == "DOMAIN-SET") == 0:
+                problems.append(f"{mod.name}: 引用的规则集为空 → {parts[1]}")
+
+    # ② Mihomo 的 rule-providers
+    prov = dist_dir / "mihomo" / "rule-providers.yaml"
+    if prov.exists():
+        for raw in prov.read_text(encoding="utf-8").splitlines():
+            m = re.search(r'url:\s*"([^"]+)"', raw)
+            if not m:
+                continue
+            target = resolve(m.group(1))
+            if target is None:
+                continue
+            if not target.exists():
+                problems.append(f"mihomo/rule-providers.yaml: 引用的文件不存在 → {m.group(1)}")
+                continue
+            if count_rules(target, "/domain/" in m.group(1)) == 0:
+                problems.append(f"mihomo/rule-providers.yaml: 引用的规则集为空 → {m.group(1)}")
+
+    if problems:
+        raise BuildError("产物自检失败：\n  " + "\n  ".join(problems))
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="rule-hub 构建脚本")
     parser.add_argument("--offline", action="store_true", help="只用本地缓存，不联网")
@@ -1632,7 +1701,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 cf.parent.mkdir(parents=True, exist_ok=True)
                 cf.write_text(s.content, encoding="utf-8")
 
-    # ---------- 清理旧产物（只清 dist，不碰 sources/scripts）
+    # ---------- 暂存：先生成到 .dist-staging，校验通过后再整体替换 dist/
+    # 中途失败时旧 dist/ 保持原样
+    global DIST_DIR, BUILD_STATE_PATH
+    final_dist = DIST_DIR
+    staging = ROOT / ".dist-staging"
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True, exist_ok=True)
+    DIST_DIR = staging
+    BUILD_STATE_PATH = staging / ".buildhash"
+
+    # ---------- 清理旧产物（只清 staging，不碰 sources/scripts 和真正的 dist）
     for sub in ("surge", "mihomo", "quanx", "loon", "shadowrocket"):
         target = DIST_DIR / sub
         if target.exists():
@@ -1801,6 +1881,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             indent=2,
         ) + "\n",
     )
+
+    # ---------- 校验通过后，整体替换 dist/
+    verify_outputs(DIST_DIR, cfg)
+    old_dist = ROOT / ".dist-old"
+    if old_dist.exists():
+        shutil.rmtree(old_dist)
+    if final_dist.exists():
+        final_dist.rename(old_dist)
+    staging.rename(final_dist)
+    shutil.rmtree(old_dist, ignore_errors=True)
+    DIST_DIR = final_dist
+    BUILD_STATE_PATH = final_dist / ".buildhash"
 
     CACHE_META_PATH.parent.mkdir(parents=True, exist_ok=True)
     counts: Dict[str, int] = {}

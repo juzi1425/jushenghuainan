@@ -248,12 +248,50 @@ rules:
 
 ### Quantumult X
 
-设置 → 分流 → 引用，添加 `dist/quanx/<分类>.list` 的链接。
 QX 用 `HOST` / `HOST-SUFFIX` / `IP6-CIDR`（脚本已映射）；QX **不支持 `no-resolve`**，产物已剥离。
+引用时每份规则集都要绑定策略，顺序按 **白名单 → 拦截 → 代理 → 直连**：
 
-### Loon / Shadowrocket
+```ini
+[filter_remote]
+https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/quanx/whitelist.list, tag=rulehub-whitelist, force-policy=direct, enabled=true
+https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/quanx/block.list,     tag=rulehub-block,     force-policy=reject, enabled=true
+https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/quanx/proxy.list,     tag=rulehub-proxy,     force-policy=你的代理策略组, enabled=true
+https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/quanx/direct.list,    tag=rulehub-direct,    force-policy=direct, enabled=true
+```
 
-引用 `dist/loon/<分类>.list` 或 `dist/shadowrocket/<分类>.list`。
+> **配置示例（未做真机验证）**：`force-policy` 填 QX 里实际存在的策略名（`direct` / `reject` / 你的节点或策略组）。
+> QX 先匹配 `[filter_local]` 再按顺序匹配 `[filter_remote]`——如果你本地规则里有宽泛规则，
+> 把白名单那一行放进 `[filter_local]` 顶部更稳。
+
+### Loon
+
+在 Loon 的远程规则里添加四份 `dist/loon/<分类>.list`，**按 白名单 → 拦截 → 代理 → 直连 排序**，
+并分别绑定策略 DIRECT / REJECT / 你的代理策略 / DIRECT。配置文件写法参考：
+
+```
+[Remote Filter]
+https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/loon/whitelist.list, tag=rulehub-whitelist, policy=direct, enabled=true
+https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/loon/block.list,     tag=rulehub-block,     policy=reject, enabled=true
+https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/loon/proxy.list,     tag=rulehub-proxy,     policy=你的代理策略组, enabled=true
+https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/loon/direct.list,    tag=rulehub-direct,    policy=direct, enabled=true
+```
+
+> **配置示例（未做真机验证）**：字段名以你所用 Loon 版本为准。
+
+### Shadowrocket
+
+在「配置 → 规则集」里添加四份 `dist/shadowrocket/<分类>.list`，顺序同上并分别选择策略。
+配置文件里对应写法：
+
+```
+[Rule]
+RULE-SET,https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/shadowrocket/whitelist.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/shadowrocket/block.list,REJECT
+RULE-SET,https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/shadowrocket/proxy.list,你的代理策略组
+RULE-SET,https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/shadowrocket/direct.list,DIRECT
+```
+
+> **配置示例（未做真机验证）**：`RULE-SET` 行放到 `FINAL` 之前。
 
 ---
 
@@ -272,6 +310,8 @@ QX 用 `HOST` / `HOST-SUFFIX` / `IP6-CIDR`（脚本已映射）；QX **不支持
 | 内容没变沿用上次时间戳 | 让无变化的定时构建不产生垃圾提交 |
 | 跨分类去重 | 只在 `whitelist→block`、`proxy→direct` 两组内做；跨组会破坏「仅分流」模块独立可用 |
 | 受保护域名守卫 | `protect:` 里的域名若被上游整域拦截，自动剔除那条宽泛规则并告警 |
+| 产物先暂存再替换 | 先生成到 `.dist-staging`，校验通过才替换 `dist/`；中途失败时旧产物不变 |
+| 构建末尾校验引用 | Surge 模块与 Mihomo providers 引用的本仓库文件必须存在且至少有一条有效规则，否则构建失败 |
 
 ---
 
