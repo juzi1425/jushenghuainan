@@ -9,9 +9,9 @@
 
 | 你要什么 | 点这个 |
 |---|---|
-| **模板配置 手动选择节点**（自带全套规则，导入后只要贴节点） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/templates/manual-select.conf` |
+| **模板配置**（自带全套规则，导入后只要贴节点） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/templates/manual-select.conf` |
 | **全量模块**（给已有配置的人用，需改 1 个参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/all-in-one.sgmodule` |
-| **仅去广告模块**（任何配置都能用，不用改参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule` |
+| **仅拦截模块**（去广告 + STUN，白名单默认直连；任何配置都能用） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule` |
 | **仅分流模块**（需改策略组参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/routing-only.sgmodule` |
 
 ---
@@ -33,7 +33,8 @@
 
 3. **选中这个配置** → 完成
 
-规则已经写在配置的 `[Rule]` 段里（7 条规则集引用），和全量模块完全等价，
+规则已经写在配置的 `[Rule]` 段里（7 条远程引用，与全量模块一致），
+另外自带 `LAN` / `GEOIP,CN` / `FINAL` 三条兜底（全量模块依赖你主配置里的这三条）。
 **不需要再装模块**。如果同时装了全量模块，同一批规则会被加载两遍，别两个都用。
 
 **生效顺序**（自上而下，先命中先返回）：
@@ -43,7 +44,7 @@
 → LAN → GEOIP,CN → FINAL(Proxy)
 ```
 
-## 方式 B：不用模板，只用你自己的配置（只装去广告）
+## 方式 B：不用模板，只用你自己的配置（只装拦截模块）
 
 **适合**：你已经有自己的配置和策略组，不想动。
 
@@ -56,10 +57,12 @@ https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adbloc
 **为什么不会报错**：这个模块只用 `DIRECT` 和 `REJECT` 两个**内置策略**，
 不引用任何自定义策略组，所以无论你的配置长什么样都能装。
 
-⚠️ 两个要知道的点：
+⚠️ 三个要知道的点：
 
 1. 模块规则会插在你规则表的**最顶端**，优先于你原有的规则
-2. 这个模块同时会拦 STUN（`stun.miwifi.com`、`stun.chat.bilibili.com`），因为 STUN 和去广告共用 `block` 分类
+2. 它**不只是去广告**：`block` 分类 = STUN + 去广告，所以 `stun.miwifi.com`、`stun.chat.bilibili.com` 也会被拦
+3. 白名单里的 6 条（`cnzz.com`、`mmstat.com`、`sogou.com` 等）会被强制 **DIRECT**；
+   即使你主配置里给它们写了别的策略，也轮不到那条
 
 ## 方式 C：用自己的配置 + 全量规则
 
@@ -129,9 +132,12 @@ rule-hub/
 
 > 合并前逐域名验证过：**0 个域名的最终策略发生变化**。
 >
-> 另外开启了**跨分类去重**：被前面分类完全覆盖的条目会从后面的分类里剔掉。
+> 另外开启了**跨分类去重**：只在「总是同时加载」的分类组内做 —— `whitelist → block`、`proxy → direct`。
+> 被同组前面分类完全覆盖的条目会从后面分类里剔掉。
 > 例如 `supercell.com` 原本同时出现在 `proxy` 和 `direct` 里，去重后只保留在 `proxy`，
 > **不再依赖分类顺序**保证走代理。
+>
+> 不做跨组去重，是为了让 `routing-only` 模块单独使用时不会因为 `block` 缺席而丢规则。
 
 ---
 
@@ -213,12 +219,20 @@ python3 scripts/build.py --check    # 只解析不写盘
 
 ```yaml
 rules:
+  # 白名单 → 拦截 → 代理 → 直连（每个分类的 domain 与 classical 两份都要引用）
   - RULE-SET,rh-whitelist,DIRECT
   - RULE-SET,rh-block,REJECT
+  - RULE-SET,rh-block-classical,REJECT
   - RULE-SET,rh-proxy,PROXY
+  - RULE-SET,rh-proxy-classical,PROXY
   - RULE-SET,rh-direct,DIRECT
+  - RULE-SET,rh-direct-classical,DIRECT
   - MATCH,PROXY
 ```
+
+> `rule-providers` 里一共 7 个 provider：4 个 `behavior: domain`（whitelist/block/proxy/direct）
+> 加 3 个 `behavior: classical`（block/proxy/direct，放 IP 与关键字规则）。
+> `whitelist` 是纯域名表，没有 classical 版本；**三个 classical 少引用一个，对应的 IP/关键字规则就不会生效**。
 
 ### Quantumult X
 
@@ -244,7 +258,7 @@ QX 用 `HOST` / `HOST-SUFFIX` / `IP6-CIDR`（脚本已映射）；QX **不支持
 | `.cn` 单标签后缀放 RULE-SET | DOMAIN-SET 里的 `.cn` 语义依赖实现，`DOMAIN-SUFFIX,cn` 无歧义 |
 | 上游失败回退缓存、条数暴跌熔断 | 防止上游 404 把几万条规则清空 |
 | 内容没变沿用上次时间戳 | 让无变化的定时构建不产生垃圾提交 |
-| 跨分类去重 | 被前面分类完全覆盖的条目永远匹配不到，剔掉更干净 |
+| 跨分类去重 | 只在 `whitelist→block`、`proxy→direct` 两组内做；跨组会破坏「仅分流」模块独立可用 |
 | 受保护域名守卫 | `protect:` 里的域名若被上游整域拦截，自动剔除那条宽泛规则并告警 |
 
 ---

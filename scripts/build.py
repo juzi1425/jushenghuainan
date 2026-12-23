@@ -679,6 +679,11 @@ def load_whitelist(path: Path) -> Tuple[Whitelist, Dict[str, int], List[str]]:
 def whitelist_covers(wl: Whitelist, domain: str) -> bool:
     if domain in wl.exact:
         return True
+    return suffix_whitelist_covers(wl, domain)
+
+
+def suffix_whitelist_covers(wl: Whitelist, domain: str) -> bool:
+    """只有白名单的「后缀」条目能覆盖整段（含子域）。"""
     parts = domain.split(".")
     for i in range(len(parts)):
         if ".".join(parts[i:]) in wl.suffix:
@@ -697,7 +702,15 @@ def strip_whitelisted(rules: Sequence[Rule], wl: Whitelist) -> Tuple[List[Rule],
     kept: List[Rule] = []
     removed = 0
     for r in rules:
-        if r.type in ("DOMAIN", "DOMAIN-SUFFIX") and whitelist_covers(wl, r.value):
+        if r.type == "DOMAIN":
+            covered = whitelist_covers(wl, r.value)
+        elif r.type == "DOMAIN-SUFFIX":
+            # 后缀拦截条目只能被「白名单后缀」覆盖：
+            # 精确白名单 example.com 不应删掉 .example.com 整段（否则子域也被放走）。
+            covered = suffix_whitelist_covers(wl, r.value)
+        else:
+            covered = False
+        if covered:
             removed += 1
             continue
         kept.append(r)
@@ -795,36 +808,46 @@ def apply_protect(
     return kept, hits
 
 
+# 只在「始终一起加载」的分类之间去重：
+#   whitelist + block  → adblock-only 与 all-in-one 里都在
+#   proxy + direct     → routing-only 与 all-in-one 里都在
+# 跨组去重不安全：routing-only 不加载 block，被 block 遮蔽而删掉的条目会丢。
+DEDUPE_GROUPS = (("whitelist", "block"), ("proxy", "direct"))
+
+
 def dedupe_across_categories(results: List[CategoryResult]) -> int:
-    """按分类优先级，把被前面分类完全覆盖的条目从后面的分类里剔掉。
+    """按分类优先级，把被同组前面分类完全覆盖的条目从后面分类里剔掉。
 
     只处理 DOMAIN / DOMAIN-SUFFIX；被前面覆盖的条目在运行时永远匹配不到，
     删掉不改变任何行为，只是让表更小、语义更干净。
     """
-    seen_dom: Set[str] = set()
-    seen_suf: Set[str] = set()
     total = 0
-    for res in results:
-        kept: List[Rule] = []
-        removed = 0
-        for rule in res.rules:
-            covered = False
-            if rule.type == "DOMAIN":
-                covered = rule.value in seen_dom or covered_by_suffix(rule.value, seen_suf)
-            elif rule.type == "DOMAIN-SUFFIX":
-                covered = covered_by_suffix(rule.value, seen_suf)
-            if covered:
-                removed += 1
+    for group in DEDUPE_GROUPS:
+        seen_dom: Set[str] = set()
+        seen_suf: Set[str] = set()
+        for res in results:
+            if res.cid not in group:
                 continue
-            kept.append(rule)
-        res.rules = kept
-        res.cross_dup = removed
-        total += removed
-        for rule in kept:
-            if rule.type == "DOMAIN":
-                seen_dom.add(rule.value)
-            elif rule.type == "DOMAIN-SUFFIX":
-                seen_suf.add(rule.value)
+            kept: List[Rule] = []
+            removed = 0
+            for rule in res.rules:
+                covered = False
+                if rule.type == "DOMAIN":
+                    covered = rule.value in seen_dom or covered_by_suffix(rule.value, seen_suf)
+                elif rule.type == "DOMAIN-SUFFIX":
+                    covered = covered_by_suffix(rule.value, seen_suf)
+                if covered:
+                    removed += 1
+                    continue
+                kept.append(rule)
+            res.rules = kept
+            res.cross_dup += removed
+            total += removed
+            for rule in kept:
+                if rule.type == "DOMAIN":
+                    seen_dom.add(rule.value)
+                elif rule.type == "DOMAIN-SUFFIX":
+                    seen_suf.add(rule.value)
     return total
 
 
@@ -1464,11 +1487,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             warn(msg)
             alerts.append(msg)
 
-    # 跨分类去重（可选）：把被前面分类完全覆盖的条目从后面的分类里剔掉
+    # 跨分类去重（可选）：只在「总是同时加载」的分类之间去重，保证各模块独立可用
     if bool(cfg.get("dedupe_across_categories", False)):
         removed = dedupe_across_categories(results)
         if removed:
-            msg = f"跨分类去重：剔除 {removed} 条被前面分类完全覆盖的规则（行为无变化）"
+            msg = (
+                f"跨分类去重：剔除 {removed} 条同组内被前面分类完全覆盖的规则"
+                "（whitelist→block、proxy→direct 各自独立，不影响各模块单独使用）"
+            )
             log(msg)
             alerts.append(msg)
 
@@ -1575,7 +1601,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             body.extend(mihomo_domain_lines(ds))
             write_text(DIST_DIR / "mihomo" / "domain" / f"{c.cid}.yaml", "\n".join(body) + "\n")
             providers.append(
-                f'  - name: "rh-{c.cid}"\n'
+                f'  rh-{c.cid}:\n'
                 f'    type: http\n'
                 f'    behavior: domain\n'
                 f'    format: yaml\n'
@@ -1597,7 +1623,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 body.extend(mihomo_classical_lines(supported, ip_no_resolve))
                 write_text(DIST_DIR / "mihomo" / "classical" / f"{c.cid}.yaml", "\n".join(body) + "\n")
                 providers.append(
-                    f'  - name: "rh-{c.cid}-classical"\n'
+                    f'  rh-{c.cid}-classical:\n'
                     f'    type: http\n'
                     f'    behavior: classical\n'
                     f'    format: yaml\n'

@@ -19,8 +19,8 @@ update_interval: 86400
 # 所有 IP 类规则默认补 no-resolve（Surge / Loon / 小火箭生效；QX 会自动剥掉）
 ip_no_resolve: true
 
-# 跨分类去重：把被前面分类完全覆盖的条目从后面分类里剔掉
-# 这些条目运行时永远匹配不到（前面的分类先命中），删掉不改变任何行为
+# 跨分类去重：只在「总是同时加载」的分类组内做（whitelist→block、proxy→direct 各自独立）
+# 跨组去重会破坏 routing-only 模块单独可用（block 缺席时那些条目就没了）
 dedupe_across_categories: true
 
 # 单次构建允许的上游规则数跌幅比例，低于此比例视为上游异常并中止构建
