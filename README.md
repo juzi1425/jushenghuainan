@@ -11,7 +11,7 @@
 |---|---|
 | **模板配置**（自带全套规则，导入后只要贴节点） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/templates/manual-select.conf` |
 | **全量模块**（给已有配置的人用；策略组不叫 `Proxy` 时需改 1 个参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/all-in-one.sgmodule` |
-| **仅拦截模块**（去广告 + STUN，白名单默认直连；任何配置都能用） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule` |
+| **仅拦截模块**（去广告 + STUN，白名单默认直连；默认无需自定义策略组） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule` |
 | **仅分流模块**（需确认策略组名） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/routing-only.sgmodule` |
 
 > 表里的链接是代码文本，不能直接点，请复制后粘贴到 Surge。
@@ -151,16 +151,16 @@ rule-hub/
 修改 `sources/` 并提交到 `main` 后，GitHub Actions 会自动构建；有产物变化且发布成功后，直链才会更新。
 Surge 内的远程规则集还需刷新（按 `update-interval` 或手动刷新）。
 
-支持这些写法（脚本自动识别并归一）：
+支持这些写法（脚本自动识别并归一）。行尾可以带 `#` 注释，注释不会进规则：
 
 ```
-DOMAIN-SUFFIX,example.com          Surge / Loon / 小火箭
-example.com                        纯域名（精确）
-.example.com                       泛域名（含子域）
-+.example.com                      Clash / Mihomo
-||example.com^                    AdGuard / ABP
-0.0.0.0 example.com               hosts
-HOST-SUFFIX,example.com           Quantumult X
+example.com                       # 精确匹配这个域名
+.example.net                      # 匹配它和所有子域（换个域名，避免被上面的精确规则吸收）
+DOMAIN-SUFFIX,api.example.org     # Surge / Loon / 小火箭
++.api.example.org                 # Clash / Mihomo
+||api.example.org^                # AdGuard / ABP
+0.0.0.0 api.example.org           # hosts
+HOST-SUFFIX,api.example.org       # Quantumult X
 ```
 
 行尾带策略名没关系：`DOMAIN-SUFFIX,google.com,Proxy` 里的 `,Proxy` 会自动剥掉。
@@ -170,8 +170,8 @@ HOST-SUFFIX,example.com           Quantumult X
 `sources/whitelist.txt`：
 
 ```
-example.com        只放行这一个域名
-.example.com       放行它 + 所有子域（推荐）
+example.com        # 只放行这一个域名
+.example.net       # 放行它 + 所有子域（推荐）
 ```
 
 白名单走两道保险：编译期从 `block` 里剔除；运行时生成独立 `whitelist.list` 排在 `block` 前面。
@@ -185,9 +185,12 @@ example.com        只放行这一个域名
 
 ```bash
 python3 scripts/build.py            # 正常构建（联网拉上游）
-python3 scripts/build.py --offline  # 只用 .cache 快照
-python3 scripts/build.py --check    # 只解析不写盘
+python3 scripts/build.py --offline  # 只用 .cache 快照，不联网
+python3 scripts/build.py --check    # 默认联网、解析校验，不写盘
 ```
+
+`--check` 默认联网、不写盘；`--offline --check` 需要本地已有上游缓存，且不校验最终生成产物。
+新 clone 的仓库只有 `.cache/meta.json`（计数），没有上游快照。
 
 ---
 
@@ -208,7 +211,7 @@ python3 scripts/build.py --check    # 只解析不写盘
 模块的 `[Rule]` 会被 Surge 插到主配置规则表的**最顶端**：
 
 - 不会覆盖你的 `FINAL`（模块里不写 FINAL，构建时有断言）
-- 会优先于主配置里所有规则——这正是我们要的
+- 会优先于主配置的普通规则——这正是我们要的
 - 保留主配置里需要的自定义规则和 `FINAL`；**已命中模块的流量不会再匹配后面的普通规则**
 - 需要拦截和分流就用全量模块，**不要再叠加本仓库的拆分模块**
 
@@ -240,6 +243,8 @@ rules:
 > `rule-providers` 里一共 7 个 provider：4 个 `behavior: domain`（whitelist/block/proxy/direct）
 > 加 3 个 `behavior: classical`（block/proxy/direct，放 IP 与关键字规则）。
 > `whitelist` 是纯域名表，没有 classical 版本；**三个 classical 少引用一个，对应的 IP/关键字规则就不会生效**。
+>
+> `DOMAIN-WILDCARD` 规则已在 Mihomo v1.19.35 实测可用；其他 Clash 内核是否支持请自行确认。
 
 ### Quantumult X
 

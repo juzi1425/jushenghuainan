@@ -100,7 +100,7 @@ QX_TYPE_MAP = {
 PLATFORM_SUPPORT = {
     "mihomo_domain": {"DOMAIN", "DOMAIN-SUFFIX"},
     "mihomo_classical": {
-        "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD",
+        "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-WILDCARD",
         "IP-CIDR", "IP-CIDR6", "GEOIP", "IP-ASN",
     },
     "quanx": {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "IP-CIDR", "IP-CIDR6", "GEOIP"},
@@ -531,6 +531,14 @@ def parse_line(line: str) -> Optional[Rule]:
     if text.startswith(("#", "//", ";")):
         return None
 
+    # 支持行尾注释：" # ..." 或 "\t# ..."（行尾说明不影响规则本身）
+    for sep in (" #", "\t#"):
+        idx = text.find(sep)
+        if idx != -1:
+            text = text[:idx].strip()
+    if not text:
+        return None
+
     # AdGuard / ABP：||example.com^
     m = re.match(r"^\|\|([a-z0-9_.*-]+)\^?$", text, re.I)
     if m:
@@ -544,9 +552,9 @@ def parse_line(line: str) -> Optional[Rule]:
             raise Skip("hosts 本地条目，忽略")
         return normalize_domain_token(host)
 
-    # 去掉 Clash YAML payload 的短横线
+    # 去掉 Clash YAML payload 的短横线（"- " 是两个字符）
     if text.startswith("- "):
-        text = text[4:].strip()
+        text = text[2:].strip()
     if text.startswith("*"):
         text = text[1:].strip()
 
@@ -724,6 +732,7 @@ class SourceInfo:
     url: str
     origin: str = ""
     parsed: int = 0
+    unique: int = 0
     skipped: int = 0
     note: str = ""
     content: str = ""
@@ -891,6 +900,8 @@ def build_category(cat: dict, cfg: dict, wl: Whitelist, offline: bool) -> Catego
             info.content = text
         rules, skipped, samples = parse_document(text, url)
         info.parsed = len(rules)
+        # 唯一规则数：用于条数暴跌熔断（否则上游把同一条重复 N 次就能绕过检查）
+        info.unique = len({(r.type, r.value, r.opts) for r in rules})
         info.skipped = sum(skipped.values())
         if info.parsed == 0:
             raise BuildError(f"[{cid}] 上游解析结果为 0 条，已中止以防规则被清空：{url}")
@@ -924,6 +935,7 @@ def build_category(cat: dict, cfg: dict, wl: Whitelist, offline: bool) -> Catego
                 url=f"本仓库自建 sources/custom/{custom_path.name}",
                 origin="local",
                 parsed=len(rules),
+                unique=len({(r.type, r.value, r.opts) for r in rules}),
                 skipped=sum(skipped.values()),
             )
         )
@@ -1118,12 +1130,48 @@ def build_credits(results: Sequence[CategoryResult], cfg: dict, date_str: str) -
         "",
         "- GPL-3.0 与 GPL-2.0 **互不兼容**，因此不会把这两类上游的规则合并进同一份产物文件；",
         "- MIT 与 GPL 兼容，可并入 GPL 产物；",
-        "- 根目录 `LICENSE`（GPL-3.0）覆盖 `scripts/`、`sources/` 中的原创部分。",
+        "- 根目录 `LICENSE`（GPL-3.0）覆盖 `scripts/`、`sources/`、`templates/` 中的原创部分。",
         "",
         "## 五、权利声明",
         "",
         "本仓库不对任何上游规则内容主张著作权。",
         "若权利人认为本仓库的聚合方式不妥，请提交 Issue，会在 24 小时内移除相关分类或文件。",
+        "",
+        "## 六、随附许可证原文",
+        "",
+        "### MIT（anti-AD）",
+        "",
+        "```",
+        "MIT License",
+        "",
+        "Copyright (c) 2017-2019 gently",
+        "",
+        "Permission is hereby granted, free of charge, to any person obtaining a copy",
+        "of this software and associated documentation files (the \"Software\"), to deal",
+        "in the Software without restriction, including without limitation the rights",
+        "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+        "copies of the Software, and to permit persons to whom the Software is",
+        "furnished to do so, subject to the following conditions:",
+        "",
+        "The above copyright notice and this permission notice shall be included in all",
+        "copies or substantial portions of the Software.",
+        "",
+        "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR",
+        "IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,",
+        "FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE",
+        "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER",
+        "LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,",
+        "OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE",
+        "SOFTWARE.",
+        "```",
+        "",
+        "### GPL-3.0（AWAvenue-Ads-Rule）",
+        "",
+        "全文见本仓库根目录 `LICENSE`。",
+        "",
+        "### GPL-2.0（ios_rule_script）",
+        "",
+        "全文见上游仓库：<https://github.com/blackmatrix7/ios_rule_script/blob/master/LICENSE>。",
         "",
     ]
     return "\n".join(lines)
@@ -1241,7 +1289,7 @@ def build_module(
 
     names = {
         "all": ("Rule Hub · 全量（分流 + 去广告）", "白名单 → 去广告 → 精准分流 → 宽泛兜底；不含 FINAL，不会截胡主配置。"),
-        "adblock": ("Rule Hub · 仅去广告", "白名单放行 + 去广告拦截；不含 FINAL。"),
+        "adblock": ("Rule Hub · 仅拦截", "白名单放行 + STUN + 去广告拦截；不含 FINAL。"),
         "routing": ("Rule Hub · 仅分流", "AI / 流媒体 / 游戏 / Apple / 海外通用 / 国内直连；不含 FINAL。"),
     }
     title, desc = names[kind]
@@ -1347,14 +1395,14 @@ def write_report(
 
     lines.append("## 二、上游拉取状态")
     lines.append("")
-    lines.append("| 分类 | 来源 | 状态 | 解析条数 | 跳过 |")
-    lines.append("|---|---|---|---:|---:|")
+    lines.append("| 分类 | 来源 | 状态 | 解析条数 | 唯一 | 跳过 |")
+    lines.append("|---|---|---|---:|---:|---:|")
     origin_label = {"network": "联网", "cache": "缓存（离线）", "cache-stale": "⚠️ 缓存（上游失败）", "local": "本地"}
     for c in cats:
         for s in c.sources:
             short = s.url if len(s.url) <= 70 else s.url[:67] + "..."
             status = origin_label.get(s.origin, s.origin)
-            lines.append(f"| {c.cid} | `{short}` | {status} | {s.parsed} | {s.skipped} |")
+            lines.append(f"| {c.cid} | `{short}` | {status} | {s.parsed} | {s.unique} | {s.skipped} |")
     lines.append("")
 
     lines.append("## 三、不兼容规则跳过明细")
@@ -1418,6 +1466,14 @@ def selftest() -> None:
     if removed2 != 0 or not proxy.rules:
         raise BuildError("自检失败：跨分类去重跨越了分组边界")
 
+    # ③ "- " 前缀只应去掉两个字符，不能把域名开头也截掉
+    r = parse_line("- sample.example.org")
+    if r is None or r.value != "sample.example.org":
+        raise BuildError("自检失败：- 前缀解析截断错误")
+    parsed, _, _ = parse_document("payload:\n  - sample.example.org\n", "selftest")
+    if len(parsed) != 1 or parsed[0].value != "sample.example.org":
+        raise BuildError("自检失败：payload 段的 - 前缀解析错误")
+
 
 def load_config(path: Path) -> dict:
     if not path.exists():
@@ -1479,6 +1535,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if "OWNER/REPO" in repo or "/" not in repo:
         warn("config.yaml 里的 repo 还是占位符，产物里的链接需要你改成 真实 owner/repo")
 
+    # 参数先校验：避免生成阶段才发现配置写错（此时旧产物已被清理）
+    try:
+        if int(cfg.get("update_interval", 86400)) <= 0:
+            raise ValueError
+    except (TypeError, ValueError):
+        fail("config.yaml 的 update_interval 必须是正整数")
+        return 2
+
     try:
         selftest()
     except BuildError as exc:
@@ -1539,9 +1603,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for res in results:
             for sinfo in res.sources:
                 old = old_counts.get(sinfo.url)
-                if old and sinfo.parsed < max(3, int(old * ratio)):
+                if old and sinfo.unique < max(3, int(old * ratio)):
                     fail(
-                        f"[{res.cid}] 上游条数暴跌：{old} → {sinfo.parsed}（阈值 {ratio:.0%}），"
+                        f"[{res.cid}] 上游唯一规则数暴跌：{old} → {sinfo.unique}（阈值 {ratio:.0%}），"
                         f"已中止以防误删规则：{sinfo.url}"
                     )
                     return 4
@@ -1743,7 +1807,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for c in results:
         for s in c.sources:
             if s.origin != "local":
-                counts[s.url] = s.parsed
+                counts[s.url] = s.unique
     write_text(
         CACHE_META_PATH,
         json.dumps({"counts": counts, "date": date_str}, ensure_ascii=False, indent=2) + "\n",
@@ -1779,7 +1843,7 @@ def build_links(cfg: dict, results: Sequence[CategoryResult], date_str: str) -> 
         "| 用途 | 链接 |",
         "|---|---|",
         f"| 全量（分流 + 去广告） | `{base}/dist/surge/all-in-one.sgmodule` |",
-        f"| 仅去广告 | `{base}/dist/surge/adblock-only.sgmodule` |",
+        f"| 仅拦截（STUN + 去广告） | `{base}/dist/surge/adblock-only.sgmodule` |",
         f"| 仅分流 | `{base}/dist/surge/routing-only.sgmodule` |",
         "",
         "## Surge 规则集（仅在你不使用模块、要手写引用时才需要）",
