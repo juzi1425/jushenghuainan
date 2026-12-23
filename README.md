@@ -1,7 +1,81 @@
-# rule-hub · 个人分流与去广告规则总仓库
+# rule-hub · 手机分流与去广告规则仓库
 
-一个**只放规则**的规则仓库：不存节点、不存 MITM 证书、不存脚本和重写。
+一个**只放规则**的仓库：不存节点、不存 MITM 证书、不存脚本和重写。
 每天自动拉取上游 → 清洗去重 → 应用白名单 → 编译成 Surge / Mihomo / Quantumult X / Loon / Shadowrocket 五套产物。
+
+---
+
+# 🚀 一键导入（先看这里）
+
+| 你要什么 | 点这个 |
+|---|---|
+| **模板配置**（自带全套规则，导入后只要贴节点） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/templates/manual-select.conf` |
+| **全量模块**（给已有配置的人用，需改 1 个参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/all-in-one.sgmodule` |
+| **仅去广告模块**（任何配置都能用，不用改参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule` |
+| **仅分流模块**（需改策略组参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/routing-only.sgmodule` |
+
+---
+
+## 方式 A：导入模板配置（最简单，规则已内置）
+
+**适合**：你还没有现成的 Surge 配置，只想贴节点就能用。
+
+1. **导入配置**
+   Surge → 配置 → 右上 `+` → **从 URL 下载** → 粘贴：
+
+   ```
+   https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/templates/manual-select.conf
+   ```
+
+2. **填自己的节点**
+   打开刚导入的配置（编辑），找到 `[Proxy]` 段，**删掉 `PLACEHOLDER` 那一行**，
+   换成你自己的节点（一行一个，格式见文件里的示例）。
+
+3. **选中这个配置** → 完成
+
+规则已经写在配置的 `[Rule]` 段里（7 条规则集引用），和全量模块完全等价，
+**不需要再装模块**。如果同时装了全量模块，同一批规则会被加载两遍，别两个都用。
+
+**生效顺序**（自上而下，先命中先返回）：
+
+```
+白名单 → 拦截（STUN + 去广告）→ 海外代理 → 直连（Apple + 国内）
+→ LAN → GEOIP,CN → FINAL(Proxy)
+```
+
+## 方式 B：不用模板，只用你自己的配置（只装去广告）
+
+**适合**：你已经有自己的配置和策略组，不想动。
+
+Surge → 模块 → `+` → **从 URL 安装** → 粘贴：
+
+```
+https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule
+```
+
+**为什么不会报错**：这个模块只用 `DIRECT` 和 `REJECT` 两个**内置策略**，
+不引用任何自定义策略组，所以无论你的配置长什么样都能装。
+
+⚠️ 两个要知道的点：
+
+1. 模块规则会插在你规则表的**最顶端**，优先于你原有的规则
+2. 这个模块同时会拦 STUN（`stun.miwifi.com`、`stun.chat.bilibili.com`），因为 STUN 和去广告共用 `block` 分类
+
+## 方式 C：用自己的配置 + 全量规则
+
+想用全量模块，但坚持用自己的配置，就要改**一个参数**：
+
+装好全量模块 → Surge 里点开它 → 参数 → 把 `proxy_policy` 从 `Proxy` 改成**你自己配置里的策略组名**（比如 `Proxies`、`🚀 节点选择`）。
+
+另外三个参数 `whitelist_policy` / `block_policy` / `direct_policy` 默认是 `DIRECT` / `REJECT` / `DIRECT`，都是内置策略，不用改。
+
+## 常见报错
+
+| 现象 | 原因 | 解决 |
+|---|---|---|
+| `模块包含了一条使用了未知策略的规则 … Proxy` | 你的配置里没有叫 `Proxy` 的策略组 | 用方式 B，或按方式 C 改 `proxy_policy` |
+| `规则集 …/block.list 加载失败` | `raw.githubusercontent.com` 网络不通 | 换网络重试，或先开代理 |
+| 装了模块但没生效 | 模块里引用的 raw 链接加载失败 | Surge → 配置 → 看远程资源状态 |
 
 ---
 
@@ -9,49 +83,42 @@
 
 ```
 rule-hub/
-├── sources/                     ← 【人工维护区】你只需要动这里
+├── sources/                     ← 【人工维护区】只改这里
 │   ├── config.yaml              唯一配置：仓库地址、分类、上游链接、上游许可证
 │   ├── whitelist.txt            全局白名单（防去广告误杀）
-│   └── custom/                  按主题分文件，改哪类去哪个文件
+│   └── custom/                  按主题分文件
 │       ├── adblock.txt          ┐
 │       ├── stun.txt             ┘ → 归入 block 分类
-│       ├── ai.txt               ┐
-│       ├── streaming.txt        │
-│       ├── game.txt             │ → 归入 proxy 分类
-│       ├── global.txt           ┘
-│       ├── apple.txt            ┐
-│       └── cn.txt               ┘ → 归入 direct 分类
+│       ├── ai.txt / streaming.txt / game.txt / global.txt  → 归入 proxy 分类
+│       └── apple.txt / cn.txt   → 归入 direct 分类
+├── templates/
+│   └── manual-select.conf       脱敏模板配置（自带全套规则，方式 A 用）
 ├── scripts/
 │   └── build.py                 构建脚本（纯标准库，零依赖）
-├── dist/                        ← 【自动产物区】不要手改，每次构建会被覆盖
+├── dist/                        ← 【自动产物区】不要手改
 │   ├── surge/
 │   │   ├── domainset/<分类>.list      纯域名 DOMAIN-SET
 │   │   ├── ruleset/<分类>.list        IP / 关键字 RULE-SET
-│   │   ├── all-in-one.sgmodule        全量模块（推荐订阅这个）
-│   │   ├── adblock-only.sgmodule      仅拦截（白名单 + STUN + 去广告）
-│   │   └── routing-only.sgmodule      仅分流（海外代理 + 直连）
+│   │   ├── all-in-one.sgmodule        全量模块
+│   │   ├── adblock-only.sgmodule      仅拦截
+│   │   └── routing-only.sgmodule      仅分流
 │   ├── mihomo/{domain,classical}/<分类>.yaml
-│   ├── mihomo/rule-providers.yaml     Mihomo 的 providers 片段
+│   ├── mihomo/rule-providers.yaml
 │   ├── quanx/<分类>.list
 │   ├── loon/<分类>.list
 │   ├── shadowrocket/<分类>.list
 │   ├── LINKS.md                       全部直链总表
-│   ├── CREDITS.md                     上游清单 + 许可证归属（自动生成）
-│   ├── build-report.md                每次构建的统计报告
+│   ├── CREDITS.md                     上游清单 + 许可证归属
+│   ├── build-report.md                构建统计报告
 │   └── .buildhash                     内容指纹 + 构建时间戳
 └── .github/workflows/update-rules.yml 自动构建工作流
 ```
-
-**三个区严格分离**：`sources/` 是你的，`scripts/` 是代码，`dist/` 是机器产物。
-改规则永远只改 `sources/`，`dist/` 里手改的东西下次构建就没了。
 
 ---
 
 ## 二、四个分类
 
-按「策略相同 + 不互相抢先」合并成 4 张表，减少客户端查表次数。
-
-| 分类 | 策略 | 组成 | 对应哪些 custom 文件 |
+| 分类 | 策略 | 组成 | 对应 custom 文件 |
 |---|---|---|---|
 | `whitelist` | DIRECT | 个人白名单 | `whitelist.txt` |
 | `block` | REJECT | STUN 拦截 + 去广告（AWAvenue + anti-AD） | `adblock.txt`、`stun.txt` |
@@ -62,55 +129,19 @@ rule-hub/
 
 > 合并前逐域名验证过：**0 个域名的最终策略发生变化**。
 >
-> 另外开启了**跨分类去重**：被前面分类完全覆盖的条目会从后面的分类里剔掉（本次剔除 181 条）。
-> 例如 `supercell.com` 原本同时出现在 `proxy` 和 `direct` 里（上游 China_Domain 收录了它），
-> 去重后只保留在 `proxy`，**不再依赖分类顺序**保证走代理。
+> 另外开启了**跨分类去重**：被前面分类完全覆盖的条目会从后面的分类里剔掉。
+> 例如 `supercell.com` 原本同时出现在 `proxy` 和 `direct` 里，去重后只保留在 `proxy`，
+> **不再依赖分类顺序**保证走代理。
 
 ---
 
-## 三、第一次上线（5 分钟）
+## 三、仓库维护（作者用）
 
-### 1. 建仓库
+### 改规则
 
-GitHub → 右上角 `+` → **New repository** → 填名字 → **Public**（必须公开，否则 raw 直链要 token）→ Create。
-下面三个勾**全部不要勾**（README / .gitignore / license），会和上传的文件打架。
+改对应的 custom 文件 → Commit → **自动触发构建**，1 分钟后直链生效。
 
-### 2. 上传文件
-
-网页版把 `sources/`、`scripts/`、`.github/`、`README.md`、`CREDITS.md`、`LICENSE` 拖进仓库。
-⚠️ 浏览器的拖拽上传会**过滤掉 `.` 开头的文件**，`.github/workflows/update-rules.yml` 和 `.gitignore` 要手动建：
-**Add file → Create new file** → 文件名直接输入 `.github/workflows/update-rules.yml`（打斜杠会自动建目录）→ 粘贴内容。
-
-### 3. 改仓库地址（**唯一必改项**）
-
-`sources/config.yaml` 第 8 行：
-
-```yaml
-repo: "你的用户名/仓库名"
-```
-
-保存后 Actions 自动跑一次，产物里的所有链接就都指向你的仓库了。
-
-### 4. 开启 Actions 写权限
-
-仓库 → **Settings** → **Actions** → **General** → 拉到底 → **Workflow permissions** → 选 **Read and write** → Save。
-
-> 不开这一步，构建会成功但 `git push` 会 403。
-
-### 5. 手动触发一次
-
-**Actions** → 左侧 `Update Rules` → 右侧 **Run workflow**。约 1~2 分钟出绿勾，`dist/` 里就有全部产物。
-
----
-
-## 四、日常维护（手机上也只要 30 秒）
-
-### 加一条分流规则
-
-改对应的 custom 文件，例如加一个 AI 域名 → 编辑 `sources/custom/ai.txt` → 加一行 → Commit。
-**保存即自动触发构建**，1 分钟后直链生效。
-
-支持这些写法（脚本会自动识别并归一）：
+支持这些写法（脚本自动识别并归一）：
 
 ```
 DOMAIN-SUFFIX,example.com          Surge / Loon / 小火箭
@@ -122,91 +153,63 @@ example.com                        纯域名（精确）
 HOST-SUFFIX,example.com           Quantumult X
 ```
 
-**行尾带策略名也没关系**：`DOMAIN-SUFFIX,google.com,Proxy` 里的 `,Proxy` 会被自动剥掉。
+行尾带策略名没关系：`DOMAIN-SUFFIX,google.com,Proxy` 里的 `,Proxy` 会自动剥掉。
 
-### 加一条去广告白名单
+### 加白名单
 
-打开 `sources/whitelist.txt`：
+`sources/whitelist.txt`：
 
 ```
 example.com        只放行这一个域名
-.example.com       放行它 + 所有子域（推荐，等价于 DOMAIN-SUFFIX）
+.example.com       放行它 + 所有子域（推荐）
 ```
 
-白名单走两道保险：
+白名单走两道保险：编译期从 `block` 里剔除；运行时生成独立 `whitelist.list` 排在 `block` 前面。
 
-1. **编译期**：如果上游广告库里正好有该域或它的子域，直接从 `block` 表里删掉；
-2. **运行时**：生成独立的 `whitelist.list`，在模块里排在 `block` **之前**强制放行。
-   专治「上游拦了泛父域 `.example.com`，而你只想放行 `api.example.com`」——拦截规则不动，白名单先抢走。
+### 加上游
 
-### 加一个上游
+1. 在 `config.yaml` 对应分类的 `sources:` 加 `url` + `format`
+2. 在 `upstreams:` 补一条元信息（作者、许可证、LICENSE 链接）
 
-1. 在 `config.yaml` 对应分类的 `sources:` 下加 `url` + `format`
-2. 在 `upstreams:` 里补一条元信息（作者、许可证、LICENSE 链接），否则 CREDITS 里会标「未声明」
-
----
-
-## 五、本地验证（可选）
-
-需要 Python 3.9+，不需要装任何第三方库。
+### 本地验证
 
 ```bash
 python3 scripts/build.py            # 正常构建（联网拉上游）
-python3 scripts/build.py --offline  # 只用 .cache 快照，不联网
+python3 scripts/build.py --offline  # 只用 .cache 快照
 python3 scripts/build.py --check    # 只解析不写盘
 ```
 
-看结果：`dist/build-report.md`（统计）、`dist/LINKS.md`（所有直链）。
-
 ---
 
-## 六、在 Surge 里使用
+## 四、模块参数说明
 
-### 1. 导入模块
-
-Surge → **模块** → `+` → **从 URL 安装**：
-
-```
-https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/all-in-one.sgmodule
-```
-
-### 2. 四个参数
+全量模块有四个参数，默认值如下：
 
 | 参数 | 默认 | 说明 |
-|---|---|---|
+|---|---:|---|
 | `whitelist_policy` | `DIRECT` | 白名单放行 |
 | `block_policy` | `REJECT` | STUN + 去广告拦截 |
 | `proxy_policy` | `Proxy` | 海外代理 |
 | `direct_policy` | `DIRECT` | Apple + 国内 |
 
-改成你主配置里真实的策略组名即可，模块引用会立刻跟着变，不用重新下载。
-
-### 3. 三个模块不要同时启用
-
-- 全量 → `all-in-one.sgmodule`
-- 只要拦截 → `adblock-only.sgmodule`
-- 只要分流 → `routing-only.sgmodule`
-
-### 4. 验证命中
-
-Surge → **最近请求** → 点任意一条 → 看「规则」栏，会显示命中的来源（`block.list` / `proxy.list` / `direct.list`）。
-白名单命中会显示 `whitelist.list` 且走 DIRECT。
-
-### 5. 一个重要前提
+**只有 `proxy_policy` 需要你自己匹配**，其余三个都是内置策略。
+模板配置里的组名就是 `Proxy`，所以方式 A 不用改。
 
 模块的 `[Rule]` 会被 Surge 插到主配置规则表的**最顶端**：
 
-- **不会**覆盖你的 `FINAL`（模块里刻意不写 `FINAL`，构建时也有硬断言拦截）
-- 但**会**优先于主配置里所有规则——这正是我们要的
-- 因此**主配置里不要再写分流规则**，全部交给模块，本地只留 `LAN`、`GEOIP,CN`、`FINAL`
+- 不会覆盖你的 `FINAL`（模块里不写 FINAL，构建时有断言）
+- 会优先于主配置里所有规则——这正是我们要的
+- 所以**主配置里不要再写分流规则**
+
+三个模块**不要同时启用**。
 
 ---
 
-## 七、其它客户端
+## 五、其它客户端
 
 ### Mihomo / Clash
 
-把 `dist/mihomo/rule-providers.yaml` 合并进配置，然后在 `rules:` 里引用：
+把 `dist/mihomo/rule-providers.yaml` 合并进配置，然后：
 
 ```yaml
 rules:
@@ -219,49 +222,49 @@ rules:
 
 ### Quantumult X
 
-设置 → 分流 → 引用，添加 `dist/quanx/<分类>.list` 的 raw 链接。
-QX 用 `HOST` / `HOST-SUFFIX` / `IP6-CIDR`，脚本已自动映射；QX **不支持 `no-resolve`**，产物里已剥离。
+设置 → 分流 → 引用，添加 `dist/quanx/<分类>.list` 的链接。
+QX 用 `HOST` / `HOST-SUFFIX` / `IP6-CIDR`（脚本已映射）；QX **不支持 `no-resolve`**，产物已剥离。
 
 ### Loon / Shadowrocket
 
-引用 `dist/loon/<分类>.list` 或 `dist/shadowrocket/<分类>.list`（Surge 兼容格式）。
+引用 `dist/loon/<分类>.list` 或 `dist/shadowrocket/<分类>.list`。
 
 ---
 
-## 八、设计决策（为什么这么写）
+## 六、设计决策
 
 | 决策 | 原因 |
 |---|---|
-| 模块用 `#!requirement=` 而不是 `#!system=ios,macos` | 官方 `#!system` 只定义单值（`#!system=mac`），逗号写法没有文档支持，可能整块失效 |
-| 模块里绝不写 `FINAL` | 模块规则在主配置之前，写 `FINAL` 会截胡主配置的兜底。脚本有断言，出现即构建失败 |
-| 分类按「策略 + 优先级」合并成 4 张 | 一张规则集只能有一个策略；策略相同且不互相抢先的合并，减少客户端查表次数 |
-| 保留 23 条 `DOMAIN-KEYWORD` | 它们匹配的是随机子域（`-ad-sign`、`netflixdnstest` 等），无法穷举成 SUFFIX，删了会漏 |
-| IP 类规则自动补 `no-resolve` | 避免规则匹配阶段触发多余 DNS 解析 |
-| QX 产物剥掉 `no-resolve` | QX 不支持该修饰符，带上会整行报错 |
-| `.cn` 这类单标签后缀不放进 DOMAIN-SET | DOMAIN-SET 里的 `.cn` 语义依赖实现，改放 RULE-SET 写成 `DOMAIN-SUFFIX,cn` 无歧义 |
-| 上游失败回退缓存、条数暴跌熔断 | 防止上游 404 / 返回半截文件时把几万条规则清空 |
-| 内容没变就沿用上次时间戳 | 让每天的定时构建在无变化时 `git diff` 为空，不产生垃圾提交 |
-| `push` 触发只监听 `sources/**` `scripts/**` | 监听 `dist/**` 会让自动提交形成无限循环 |
-| 跨分类去重 | 被前面分类完全覆盖的条目运行时永远匹配不到，剔掉只让表更小、语义更干净 |
-| 受保护域名守卫 | `protect:` 里的域名若被上游整域拦截，自动剔除那条宽泛规则并告警，避免「上游一收录、小米生态全挂」 |
+| 模块用 `#!requirement=` 而不是 `#!system=ios,macos` | 官方 `#!system` 只定义单值，逗号写法无文档支持 |
+| 模块里绝不写 `FINAL` | 模块规则在主配置之前，写 FINAL 会截胡主配置兜底 |
+| 分类按「策略 + 优先级」合并成 4 张 | 一张规则集只能有一个策略；合并减少查表次数（实测 0.55 → 0.41ms） |
+| 保留 23 条 `DOMAIN-KEYWORD` | 匹配随机子域，无法穷举成 SUFFIX |
+| IP 类规则自动补 `no-resolve` | 避免匹配阶段触发多余 DNS |
+| QX 产物剥掉 `no-resolve` | QX 不支持该修饰符 |
+| `.cn` 单标签后缀放 RULE-SET | DOMAIN-SET 里的 `.cn` 语义依赖实现，`DOMAIN-SUFFIX,cn` 无歧义 |
+| 上游失败回退缓存、条数暴跌熔断 | 防止上游 404 把几万条规则清空 |
+| 内容没变沿用上次时间戳 | 让无变化的定时构建不产生垃圾提交 |
+| 跨分类去重 | 被前面分类完全覆盖的条目永远匹配不到，剔掉更干净 |
+| 受保护域名守卫 | `protect:` 里的域名若被上游整域拦截，自动剔除那条宽泛规则并告警 |
 
 ---
 
-## 九、排错
+## 七、排错（作者）
 
 | 现象 | 原因与处理 |
 |---|---|
-| Actions 红色，日志 `403` | 没开 Settings → Actions → Workflow permissions 的读写权限 |
-| Actions 红色，`上游拉取失败且无可用缓存` | GitHub 访问不了该 raw 域名，或上游删了文件。看 `build-report.md` 的「上游拉取状态」 |
-| Actions 红色，`条数暴跌` | 上游返回残缺文件，脚本主动熔断。等上游恢复，或临时调低 `shrink_guard_ratio` |
-| 模块装上了但不生效 | 模块引用的 raw 链接 404 —— 确认 `config.yaml` 的 `repo` 改过、且 `dist/` 已被 Actions 提交 |
-| 改了模块参数没反应 | Surge 不会自动更新已安装模块，改完仓库要**删掉重装** |
-| 去广告误杀正常站点 | 往 `sources/whitelist.txt` 加 `.该站点域名`，等 1 分钟构建完 |
-| 某平台少了规则 | 看 `build-report.md` 的「不兼容规则跳过明细」，按分类和类型列了被跳过的东西 |
+| Actions 红色，日志 `403` | 没开 Settings → Actions → Workflow permissions 读写 |
+| `上游拉取失败且无可用缓存` | GitHub 访问不了该 raw，或上游删了文件 |
+| `条数暴跌` | 上游返回残缺文件，脚本熔断；等恢复或调低 `shrink_guard_ratio` |
+| 模块装了不生效 | 确认 `config.yaml` 的 `repo` 正确、`dist/` 已被 Actions 提交 |
+| 改了模块参数没反应 | Surge 不自动更新已安装模块，要**删掉重装** |
+| 去广告误杀正常站点 | 往 `sources/whitelist.txt` 加 `.该站点域名` |
+| 某平台少了规则 | 看 `build-report.md` 的「不兼容规则跳过明细」 |
+| `.gitignore` 不生效 | 文件名前带零宽空格（U+200B），需手动重命名 |
 
 ---
 
-## 十、许可
+## 八、许可
 
 本仓库聚合了多个开源规则集，来源与许可证见 **[CREDITS.md](CREDITS.md)**。
-`LICENSE`（GPL-3.0）仅覆盖 `scripts/` 与 `sources/` 中的原创部分；各上游规则按各自许可证分发。
+`LICENSE`（GPL-3.0）仅覆盖 `scripts/`、`sources/`、`templates/` 中的原创部分；各上游规则按各自许可证分发。
