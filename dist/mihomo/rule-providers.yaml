@@ -2,49 +2,49 @@
 # 用法：把下面内容合并进你的 config.yaml 的 rule-providers: 下
 
 rule-providers:
-  - name: "rh-whitelist"
+  rh-whitelist:
     type: http
     behavior: domain
     format: yaml
     url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/domain/whitelist.yaml"
     path: "./ruleset/rh-whitelist.yaml"
     interval: 86400
-  - name: "rh-block"
+  rh-block:
     type: http
     behavior: domain
     format: yaml
     url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/domain/block.yaml"
     path: "./ruleset/rh-block.yaml"
     interval: 86400
-  - name: "rh-block-classical"
+  rh-block-classical:
     type: http
     behavior: classical
     format: yaml
     url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/classical/block.yaml"
     path: "./ruleset/rh-block-classical.yaml"
     interval: 86400
-  - name: "rh-proxy"
+  rh-proxy:
     type: http
     behavior: domain
     format: yaml
     url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/domain/proxy.yaml"
     path: "./ruleset/rh-proxy.yaml"
     interval: 86400
-  - name: "rh-proxy-classical"
+  rh-proxy-classical:
     type: http
     behavior: classical
     format: yaml
     url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/classical/proxy.yaml"
     path: "./ruleset/rh-proxy-classical.yaml"
     interval: 86400
-  - name: "rh-direct"
+  rh-direct:
     type: http
     behavior: domain
     format: yaml
     url: "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/mihomo/domain/direct.yaml"
     path: "./ruleset/rh-direct.yaml"
     interval: 86400
-  - name: "rh-direct-classical"
+  rh-direct-classical:
     type: http
     behavior: classical
     format: yaml
