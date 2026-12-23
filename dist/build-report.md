@@ -17,41 +17,37 @@
 
 ## 二、上游拉取状态
 
-| 分类 | 来源 | 状态 | 解析条数 | 跳过 |
-|---|---|---|---:|---:|
-| block | `https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/mai...` | 联网 | 980 | 0 |
-| block | `https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/...` | 联网 | 104581 | 0 |
-| block | `本仓库自建 sources/custom/adblock.txt` | 本地 | 120 | 0 |
-| block | `本仓库自建 sources/custom/stun.txt` | 本地 | 2 | 0 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 35 | 0 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 3 | 0 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 183 | 7 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 1156 | 2 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 29 | 2 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 69 | 0 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 24 | 0 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 695 | 8 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 9 | 0 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 40 | 6 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 33 | 0 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 570 | 0 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 4 | 0 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 29 | 0 |
-| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 31 | 0 |
-| proxy | `本仓库自建 sources/custom/ai.txt` | 本地 | 2 | 0 |
-| proxy | `本仓库自建 sources/custom/streaming.txt` | 本地 | 0 | 0 |
-| proxy | `本仓库自建 sources/custom/game.txt` | 本地 | 1 | 0 |
-| proxy | `本仓库自建 sources/custom/global.txt` | 本地 | 0 | 0 |
-| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 1559 | 0 |
-| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 3689 | 0 |
-| direct | `本仓库自建 sources/custom/apple.txt` | 本地 | 1 | 0 |
-| direct | `本仓库自建 sources/custom/cn.txt` | 本地 | 3 | 0 |
+| 分类 | 来源 | 状态 | 解析条数 | 唯一 | 跳过 |
+|---|---|---|---:|---:|---:|
+| block | `https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/mai...` | 联网 | 980 | 977 | 0 |
+| block | `https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/...` | 联网 | 104581 | 104581 | 0 |
+| block | `本仓库自建 sources/custom/adblock.txt` | 本地 | 120 | 120 | 0 |
+| block | `本仓库自建 sources/custom/stun.txt` | 本地 | 2 | 2 | 0 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 35 | 35 | 0 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 3 | 3 | 0 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 183 | 183 | 7 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 1156 | 1156 | 2 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 29 | 29 | 2 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 69 | 69 | 0 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 24 | 24 | 0 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 695 | 695 | 8 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 9 | 9 | 0 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 40 | 40 | 6 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 33 | 33 | 0 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 570 | 570 | 0 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 4 | 4 | 0 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 29 | 29 | 0 |
+| proxy | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 31 | 31 | 0 |
+| proxy | `本仓库自建 sources/custom/ai.txt` | 本地 | 2 | 2 | 0 |
+| proxy | `本仓库自建 sources/custom/streaming.txt` | 本地 | 0 | 0 | 0 |
+| proxy | `本仓库自建 sources/custom/game.txt` | 本地 | 1 | 1 | 0 |
+| proxy | `本仓库自建 sources/custom/global.txt` | 本地 | 0 | 0 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 1559 | 1559 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 3689 | 3689 | 0 |
+| direct | `本仓库自建 sources/custom/apple.txt` | 本地 | 1 | 1 | 0 |
+| direct | `本仓库自建 sources/custom/cn.txt` | 本地 | 3 | 3 | 0 |
 
 ## 三、不兼容规则跳过明细
-
-**Mihomo / Clash**
-
-- `block` · DOMAIN-WILDCARD 无法无损转换 × 1
 
 **Quantumult X**
 

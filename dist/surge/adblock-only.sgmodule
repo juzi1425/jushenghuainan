@@ -1,5 +1,5 @@
-#!name=Rule Hub · 仅去广告
-#!desc=白名单放行 + 去广告拦截；不含 FINAL。
+#!name=Rule Hub · 仅拦截
+#!desc=白名单放行 + STUN + 去广告拦截；不含 FINAL。
 #!category=分流规则
 #!arguments=whitelist_policy:DIRECT,block_policy:REJECT
 #!arguments-desc=按需改成你主配置里的策略组名。个人白名单=whitelist_policy；拦截（STUN + 去广告）=block_policy

@@ -42,9 +42,45 @@
 
 - GPL-3.0 与 GPL-2.0 **互不兼容**，因此不会把这两类上游的规则合并进同一份产物文件；
 - MIT 与 GPL 兼容，可并入 GPL 产物；
-- 根目录 `LICENSE`（GPL-3.0）覆盖 `scripts/`、`sources/` 中的原创部分。
+- 根目录 `LICENSE`（GPL-3.0）覆盖 `scripts/`、`sources/`、`templates/` 中的原创部分。
 
 ## 五、权利声明
 
 本仓库不对任何上游规则内容主张著作权。
 若权利人认为本仓库的聚合方式不妥，请提交 Issue，会在 24 小时内移除相关分类或文件。
+
+## 六、随附许可证原文
+
+### MIT（anti-AD）
+
+```
+MIT License
+
+Copyright (c) 2017-2019 gently
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### GPL-3.0（AWAvenue-Ads-Rule）
+
+全文见本仓库根目录 `LICENSE`。
+
+### GPL-2.0（ios_rule_script）
+
+全文见上游仓库：<https://github.com/blackmatrix7/ios_rule_script/blob/master/LICENSE>。

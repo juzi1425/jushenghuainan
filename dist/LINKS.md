@@ -9,7 +9,7 @@
 | 用途 | 链接 |
 |---|---|
 | 全量（分流 + 去广告） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/all-in-one.sgmodule` |
-| 仅去广告 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule` |
+| 仅拦截（STUN + 去广告） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule` |
 | 仅分流 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/routing-only.sgmodule` |
 
 ## Surge 规则集（仅在你不使用模块、要手写引用时才需要）
