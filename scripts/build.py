@@ -1529,7 +1529,8 @@ def verify_outputs(dist_dir: Path, cfg: dict) -> None:
         rel = url[len(prefix):]
         if not rel.startswith("dist/"):
             return None
-        return ROOT / rel
+        # 必须是本次生成的那个目录（暂存目录），不能是旧 dist
+        return dist_dir / rel[len("dist/"):]
 
     def count_rules(path: Path, domain_set: bool) -> int:
         n = 0
@@ -1889,7 +1890,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         shutil.rmtree(old_dist)
     if final_dist.exists():
         final_dist.rename(old_dist)
-    staging.rename(final_dist)
+    try:
+        staging.rename(final_dist)
+    except Exception:
+        # 替换阶段失败：把旧目录改回来
+        if old_dist.exists() and not final_dist.exists():
+            old_dist.rename(final_dist)
+        raise
     shutil.rmtree(old_dist, ignore_errors=True)
     DIST_DIR = final_dist
     BUILD_STATE_PATH = final_dist / ".buildhash"
