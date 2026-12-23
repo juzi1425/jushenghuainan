@@ -339,8 +339,8 @@ def fetch_text(url: str, offline: bool = False) -> Tuple[str, str]:
                 raw = resp.read()
             text = decode_bytes(raw)
             check_payload(url, text)
-            cf.parent.mkdir(parents=True, exist_ok=True)
-            cf.write_text(text, encoding="utf-8")
+            # 不在这里写缓存：等整轮校验（解析出规则数 > 0、条数份额暴跌检查）通过后，
+            # 由 main() 统一写回，避免坏内容把最后一份好缓存顶掉。
             return text, "network"
         except Exception as exc:  # noqa: BLE001
             last_err = exc
@@ -726,6 +726,7 @@ class SourceInfo:
     parsed: int = 0
     skipped: int = 0
     note: str = ""
+    content: str = ""
 
 
 def is_domainset_rule(rule: Rule) -> bool:
@@ -886,6 +887,8 @@ def build_category(cat: dict, cfg: dict, wl: Whitelist, offline: bool) -> Catego
         except BuildError as exc:
             raise BuildError(f"[{cid}] {exc}") from exc
         info.origin = origin
+        if origin == "network":
+            info.content = text
         rules, skipped, samples = parse_document(text, url)
         info.parsed = len(rules)
         info.skipped = sum(skipped.values())
@@ -1394,6 +1397,28 @@ def write_report(
 
 # ---------------------------------------------------------------- 主流程
 
+def selftest() -> None:
+    """两条回归断言：每次构建都会跑，失败即中止。"""
+    # ① 精确白名单只能删同名精确条目，不能删后缀拦截
+    wl = Whitelist(exact={"example.com"})
+    kept, removed = strip_whitelisted(
+        [Rule("DOMAIN", "example.com"), Rule("DOMAIN-SUFFIX", "example.com")], wl
+    )
+    if removed != 1 or [r.type for r in kept] != ["DOMAIN-SUFFIX"]:
+        raise BuildError("自检失败：精确白名单误删了后缀拦截")
+
+    # ② 跨分类去重不得跨越「仅分流」模块的分组边界
+    whitelist = CategoryResult("whitelist", "w", "DIRECT", "", False)
+    block = CategoryResult("block", "b", "REJECT", "", True,
+                           rules=[Rule("DOMAIN-SUFFIX", "ads.example.com")])
+    proxy = CategoryResult("proxy", "p", "Proxy", "", False,
+                           rules=[Rule("DOMAIN", "ads.example.com")])
+    direct = CategoryResult("direct", "d", "DIRECT", "", False)
+    removed2 = dedupe_across_categories([whitelist, block, proxy, direct])
+    if removed2 != 0 or not proxy.rules:
+        raise BuildError("自检失败：跨分类去重跨越了分组边界")
+
+
 def load_config(path: Path) -> dict:
     if not path.exists():
         raise BuildError(f"找不到配置文件：{path}")
@@ -1453,6 +1478,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     repo = str(cfg.get("repo") or "OWNER/REPO").strip()
     if "OWNER/REPO" in repo or "/" not in repo:
         warn("config.yaml 里的 repo 还是占位符，产物里的链接需要你改成 真实 owner/repo")
+
+    try:
+        selftest()
+    except BuildError as exc:
+        fail(str(exc))
+        return 5
 
     cat_defs = cfg.get("categories") or []
     if not cat_defs:
@@ -1527,6 +1558,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.check:
         log("--check 模式：解析完成，不写盘")
         return 0
+
+    # ---------- 所有校验（解析、条数暴跌熔断）都通过了，才把这次下载写回缓存
+    # 先校验后覆盖：避免上游返回 200 但内容损坏时，把最后一份好缓存顶掉
+    for c in results:
+        for s in c.sources:
+            if s.origin == "network" and s.content:
+                cf = cache_file(s.url)
+                cf.parent.mkdir(parents=True, exist_ok=True)
+                cf.write_text(s.content, encoding="utf-8")
 
     # ---------- 清理旧产物（只清 dist，不碰 sources/scripts）
     for sub in ("surge", "mihomo", "quanx", "loon", "shadowrocket"):

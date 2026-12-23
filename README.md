@@ -5,14 +5,16 @@
 
 ---
 
-# 🚀 一键导入（先看这里）
+# 🚀 Surge 导入链接（先看这里）
 
-| 你要什么 | 点这个 |
+| 你要什么 | 复制到 Surge |
 |---|---|
 | **模板配置**（自带全套规则，导入后只要贴节点） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/templates/manual-select.conf` |
-| **全量模块**（给已有配置的人用，需改 1 个参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/all-in-one.sgmodule` |
+| **全量模块**（给已有配置的人用；策略组不叫 `Proxy` 时需改 1 个参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/all-in-one.sgmodule` |
 | **仅拦截模块**（去广告 + STUN，白名单默认直连；任何配置都能用） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule` |
-| **仅分流模块**（需改策略组参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/routing-only.sgmodule` |
+| **仅分流模块**（需确认策略组名） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/routing-only.sgmodule` |
+
+> 表里的链接是代码文本，不能直接点，请复制后粘贴到 Surge。
 
 ---
 
@@ -33,9 +35,9 @@
 
 3. **选中这个配置** → 完成
 
-规则已经写在配置的 `[Rule]` 段里（7 条远程引用，与全量模块一致），
-另外自带 `LAN` / `GEOIP,CN` / `FINAL` 三条兜底（全量模块依赖你主配置里的这三条）。
-**不需要再装模块**。如果同时装了全量模块，同一批规则会被加载两遍，别两个都用。
+模板与全量模块使用相同的 7 条远程规则引用。模板另外自带 `LAN`、`GEOIP,CN`、`FINAL` 三条本地兜底；
+全量模块不添加这些规则，模块没命中时继续匹配你主配置里的规则。
+**不需要再装模块**；如果同时装了全量模块，同一批规则会被加载两遍，别两个都用。
 
 **生效顺序**（自上而下，先命中先返回）：
 
@@ -54,21 +56,21 @@ Surge → 模块 → `+` → **从 URL 安装** → 粘贴：
 https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule
 ```
 
-**为什么不会报错**：这个模块只用 `DIRECT` 和 `REJECT` 两个**内置策略**，
-不引用任何自定义策略组，所以无论你的配置长什么样都能装。
+**为什么不会报错**：默认使用 `DIRECT` 和 `REJECT` 两个**内置策略**，无需自定义策略组。
 
 ⚠️ 三个要知道的点：
 
-1. 模块规则会插在你规则表的**最顶端**，优先于你原有的规则
+1. 模块规则优先于主配置的普通规则（模块的 `[Rule]` 会被插到规则表最顶端）
 2. 它**不只是去广告**：`block` 分类 = STUN + 去广告，所以 `stun.miwifi.com`、`stun.chat.bilibili.com` 也会被拦
-3. 白名单里的 6 条（`cnzz.com`、`mmstat.com`、`sogou.com` 等）会被强制 **DIRECT**；
+3. 白名单里的 6 条（`.cnzz.com`、`.mmstat.com`、`.shouji.sogou.com`、`.pinyin.sogou.com` 等）命中后默认 **DIRECT**；
    即使你主配置里给它们写了别的策略，也轮不到那条
 
 ## 方式 C：用自己的配置 + 全量规则
 
-想用全量模块，但坚持用自己的配置，就要改**一个参数**：
+如果主配置里已有名为 `Proxy` 的策略或策略组，**无需修改**；
+否则把 `proxy_policy` 改成你实际使用的名称（例如 `Proxies`、`🚀 节点选择`）。「仅分流」模块同理。
 
-装好全量模块 → Surge 里点开它 → 参数 → 把 `proxy_policy` 从 `Proxy` 改成**你自己配置里的策略组名**（比如 `Proxies`、`🚀 节点选择`）。
+装好全量模块 → Surge 里点开它 → 参数 → 修改 `proxy_policy`。
 
 另外三个参数 `whitelist_policy` / `block_policy` / `direct_policy` 默认是 `DIRECT` / `REJECT` / `DIRECT`，都是内置策略，不用改。
 
@@ -130,7 +132,8 @@ rule-hub/
 
 **生效顺序**：`whitelist → block → proxy → direct`，最后落到主配置的 `FINAL`。
 
-> 合并前逐域名验证过：**0 个域名的最终策略发生变化**。
+> **一次性对照（2026-12-10）**：分类从 8 个合并为 4 个时，对当时产物里的域名逐一比对了
+> 新旧顺序的判定结果，二者一致。这只是那一次构建的检查，不是长期保证——之后上游仍在变化。
 >
 > 另外开启了**跨分类去重**：只在「总是同时加载」的分类组内做 —— `whitelist → block`、`proxy → direct`。
 > 被同组前面分类完全覆盖的条目会从后面分类里剔掉。
@@ -145,7 +148,8 @@ rule-hub/
 
 ### 改规则
 
-改对应的 custom 文件 → Commit → **自动触发构建**，1 分钟后直链生效。
+修改 `sources/` 并提交到 `main` 后，GitHub Actions 会自动构建；有产物变化且发布成功后，直链才会更新。
+Surge 内的远程规则集还需刷新（按 `update-interval` 或手动刷新）。
 
 支持这些写法（脚本自动识别并归一）：
 
@@ -205,7 +209,8 @@ python3 scripts/build.py --check    # 只解析不写盘
 
 - 不会覆盖你的 `FINAL`（模块里不写 FINAL，构建时有断言）
 - 会优先于主配置里所有规则——这正是我们要的
-- 所以**主配置里不要再写分流规则**
+- 保留主配置里需要的自定义规则和 `FINAL`；**已命中模块的流量不会再匹配后面的普通规则**
+- 需要拦截和分流就用全量模块，**不要再叠加本仓库的拆分模块**
 
 三个模块**不要同时启用**。
 
@@ -229,6 +234,8 @@ rules:
   - RULE-SET,rh-direct-classical,DIRECT
   - MATCH,PROXY
 ```
+
+> 把 `PROXY` 替换成你配置里实际使用的策略组名。
 
 > `rule-providers` 里一共 7 个 provider：4 个 `behavior: domain`（whitelist/block/proxy/direct）
 > 加 3 个 `behavior: classical`（block/proxy/direct，放 IP 与关键字规则）。
@@ -271,9 +278,12 @@ QX 用 `HOST` / `HOST-SUFFIX` / `IP6-CIDR`（脚本已映射）；QX **不支持
 | `上游拉取失败且无可用缓存` | GitHub 访问不了该 raw，或上游删了文件 |
 | `条数暴跌` | 上游返回残缺文件，脚本熔断；等恢复或调低 `shrink_guard_ratio` |
 | 模块装了不生效 | 确认 `config.yaml` 的 `repo` 正确、`dist/` 已被 Actions 提交 |
-| 改了模块参数没反应 | Surge 不自动更新已安装模块，要**删掉重装** |
+| 参数没生效 | 先检查模块是否启用、策略名是否一致 |
+| 远程规则没更新 | 检查 Surge 的外部资源状态并刷新 |
+| 模块文件本身有新版 | 检查模块更新；确实需要时再删除重装 |
 | 去广告误杀正常站点 | 往 `sources/whitelist.txt` 加 `.该站点域名` |
 | 某平台少了规则 | 看 `build-report.md` 的「不兼容规则跳过明细」 |
+| `USER-AGENT` / `PROCESS-NAME` 被跳过 | 解析阶段不收录这两类规则；YouTube、Netflix 等仍由域名/IP 规则分流，不等于整个服务没分流 |
 | `.gitignore` 不生效 | 文件名前带零宽空格（U+200B），需手动重命名 |
 
 ---
