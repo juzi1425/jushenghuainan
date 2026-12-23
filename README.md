@@ -9,7 +9,7 @@
 
 | 你要什么 | 点这个 |
 |---|---|
-| **模板配置**（自带全套规则，导入后只要贴节点） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/templates/manual-select.conf` |
+| **模板配置 手动选择节点**（自带全套规则，导入后只要贴节点） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/templates/manual-select.conf` |
 | **全量模块**（给已有配置的人用，需改 1 个参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/all-in-one.sgmodule` |
 | **仅去广告模块**（任何配置都能用，不用改参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/adblock-only.sgmodule` |
 | **仅分流模块**（需改策略组参数） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/routing-only.sgmodule` |
