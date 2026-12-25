@@ -1,5 +1,5 @@
 // @pipe-pmod 1 module
-// Rule Hub · 全量（分流 + 去广告） · Pipe 子模块
+// Rule Hub · 全量 · Pipe 子模块
 // 由 rule-hub 自动生成，请勿手改；要改请改 sources/
 // 规则来源：juzi1425/jushenghuainan
 export default {

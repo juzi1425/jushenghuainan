@@ -23,15 +23,18 @@
 
 ## Pipe（.pmod 子模块）
 
-- 模块链接：`https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub.pmod`
-- sha256：`80fb0ab6cba779679790e2a5d16ffacefd42d3eecda85db9dfe5284886d82317`
+| 用途 | 模块链接 | sha256 |
+|---|---|---|
+| 全量（分流 + 去广告） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub.pmod` | `09cb43b47219ec5b54e429173914fb12699aff931381c6fd3547eb901212408c` |
+| 仅拦截（STUN + 去广告） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub-Adblock.pmod` | `55478c19403666d5442b3f6e3d69a615397550e2c0a70809ae52b7ed3248dcb8` |
+| 仅分流 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub-Routing.pmod` | `34d21e2187613b534a3b39c06d9bfafa7938471dd71c627a85f062edf870bd81` |
 
-Pipe 的 JSON5 profile 不能单独运行，需要一个顶层 `.pmod` 来使用它。在顶层模块里（profile 与模块放在同一目录）：
+Pipe 的 JSON5 profile 不能单独运行，需要一个顶层 `.pmod` 来使用它。在顶层模块里（profile 与模块放在同一目录；下面以全量为例，换文件名与 sha 即可用另两个）：
 
 ```js
 // @pipe-pmod 1
 import profile from "./<你的profile>.json5" with { type: "profile" };
-import ruleHub from "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub.pmod" with { type: "pmod", sha256: "80fb0ab6cba779679790e2a5d16ffacefd42d3eecda85db9dfe5284886d82317" };
+import ruleHub from "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub.pmod" with { type: "pmod", sha256: "09cb43b47219ec5b54e429173914fb12699aff931381c6fd3547eb901212408c" };
 
 export default {
   meta: { name: "My Pipe" },
@@ -42,7 +45,7 @@ export default {
 };
 ```
 
-子模块默认 `proxy_policy=Proxy`；代理组不叫 Proxy 时，在模块设置里改。
+三个子模块互斥，只装一个。默认 `proxy_policy=Proxy`；代理组不叫 Proxy 时在模块设置里改。
 
 ## Mihomo / Clash rule-providers
 
