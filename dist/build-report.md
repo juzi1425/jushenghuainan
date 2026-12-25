@@ -1,10 +1,10 @@
 # 构建报告
 
-- 构建时间：`2026-12-23 20:51 (+0800)`
+- 构建时间：`2026-12-25 17:39 (+0800)`
 - 仓库：`juzi1425/jushenghuainan` / 分支 `main`
 - 上游更新间隔：86400 秒
 
-**最终规则总数：112,725 条**
+**最终规则总数：113,766 条**
 
 ## 一、分类总览
 
@@ -13,7 +13,7 @@
 | 个人白名单 `whitelist` | DIRECT | 6 | 0 | 0 | 0 | 0 | 6 | 0 | **6** |
 | 拦截（STUN + 去广告） `block` | REJECT | 105683 | 738 | 281 | 16 | 0 | 104645 | 3 | **104648** |
 | 海外代理 `proxy` | Proxy | 2913 | 6 | 18 | 0 | 0 | 1659 | 1230 | **2889** |
-| 直连（Apple + 国内） `direct` | DIRECT | 5252 | 5 | 62 | 0 | 3 | 5180 | 2 | **5182** |
+| 直连（Apple + 国内） `direct` | DIRECT | 7278 | 560 | 492 | 0 | 3 | 5880 | 343 | **6223** |
 
 ## 二、上游拉取状态
 
@@ -44,6 +44,24 @@
 | proxy | `本仓库自建 sources/custom/global.txt` | 本地 | 0 | 0 | 0 |
 | direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 1559 | 1559 | 0 |
 | direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 3689 | 3689 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 371 | 371 | 2 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 330 | 330 | 2 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 249 | 249 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 256 | 256 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 251 | 251 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 146 | 146 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 123 | 123 | 10 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 4 | 4 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 7 | 7 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 3 | 3 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 13 | 13 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 20 | 20 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 58 | 58 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 18 | 18 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 22 | 22 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 38 | 38 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 83 | 83 | 0 |
+| direct | `https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/mast...` | 联网 | 34 | 34 | 0 |
 | direct | `本仓库自建 sources/custom/apple.txt` | 本地 | 1 | 1 | 0 |
 | direct | `本仓库自建 sources/custom/cn.txt` | 本地 | 3 | 3 | 0 |
 
@@ -53,16 +71,19 @@
 
 - `proxy` · IP-ASN 无法无损转换 × 7
 - `block` · DOMAIN-WILDCARD 无法无损转换 × 1
+- `direct` · IP-ASN 无法无损转换 × 1
 
 **Loon**
 
 - `proxy` · IP-ASN 无法无损转换 × 7
 - `block` · DOMAIN-WILDCARD 无法无损转换 × 1
+- `direct` · IP-ASN 无法无损转换 × 1
 
 **Shadowrocket**
 
 - `proxy` · IP-ASN 无法无损转换 × 7
 - `block` · DOMAIN-WILDCARD 无法无损转换 × 1
+- `direct` · IP-ASN 无法无损转换 × 1
 
 ## 四、解析告警
 
@@ -80,3 +101,13 @@
 - `[proxy] 暂不支持的规则类型 USER-AGENT ⟵ USER-AGENT,Argo*`
 - `[proxy] 暂不支持的规则类型 PROCESS-NAME ⟵ PROCESS-NAME,com.netflix.mediaclient`
 - `[proxy] 暂不支持的规则类型 USER-AGENT ⟵ USER-AGENT,Spotify*`
+- `[direct] 暂不支持的规则类型 USER-AGENT ⟵ USER-AGENT,TikTok*`
+- `[direct] 暂不支持的规则类型 PROCESS-NAME ⟵ PROCESS-NAME,com.zhiliaoapp.musically`
+- `[direct] 暂不支持的规则类型 USER-AGENT ⟵ USER-AGENT,MicroMessenger*`
+- `[direct] 暂不支持的规则类型 USER-AGENT ⟵ USER-AGENT,WeChat*`
+- `[direct] 暂不支持的规则类型 USER-AGENT ⟵ USER-AGENT,*bili*`
+- `[direct] 暂不支持的规则类型 USER-AGENT ⟵ USER-AGENT,Bilibili*`
+- `[direct] 暂不支持的规则类型 USER-AGENT ⟵ USER-AGENT,bili*`
+- `[direct] 暂不支持的规则类型 USER-AGENT ⟵ USER-AGENT,bili-inter*`
+- `[direct] 暂不支持的规则类型 PROCESS-NAME ⟵ PROCESS-NAME,com.bilibili.app.blue`
+- `[direct] 暂不支持的规则类型 PROCESS-NAME ⟵ PROCESS-NAME,com.bilibili.app.in`
