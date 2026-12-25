@@ -1357,7 +1357,11 @@ def build_module(
     return body
 
 
-def build_pipe_pmod(cfg: dict, results: Sequence[CategoryResult]) -> str:
+def build_pipe_pmod(
+    kind: str,
+    cats: Sequence[CategoryResult],
+    cfg: dict,
+) -> str:
     """生成 Pipe 子模块（.pmod）。
 
     Pipe 的 ruleSets 可以直接读仓库的 domainset（format: domain-set）和
@@ -1372,26 +1376,33 @@ def build_pipe_pmod(cfg: dict, results: Sequence[CategoryResult]) -> str:
     interval = int(cfg.get("update_interval") or 86400)
     hours = max(1, interval // 3600)
 
+    names = {
+        "all": ("Rule Hub · 全量", "白名单 → 拦截（STUN + 去广告）→ 海外代理 → 直连"),
+        "adblock": ("Rule Hub · 仅拦截", "白名单放行 + STUN + 去广告拦截"),
+        "routing": ("Rule Hub · 仅分流", "海外代理 → 直连（AI / 流媒体 / 游戏 / Apple / 国内）"),
+    }
+    title, desc = names[kind]
+
     lines: List[str] = [
         "// @pipe-pmod 1 module",
-        "// Rule Hub · 全量（分流 + 去广告） · Pipe 子模块",
+        f"// {title} · Pipe 子模块",
         "// 由 rule-hub 自动生成，请勿手改；要改请改 sources/",
         f"// 规则来源：{repo}",
         "export default {",
         "  meta: {",
-        '    name: "Rule Hub · 全量",',
-        f'    desc: "白名单 → 拦截（STUN + 去广告）→ 海外代理 → 直连；规则来自 {repo}。",',
+        f'    name: "{title}",',
+        f'    desc: "{desc}；规则来自 {repo}。",',
         "  },",
         "  settings: {",
     ]
-    for c in results:
+    for c in cats:
         if c.arg:
             lines.append(
                 f'    {c.arg}: {{ type: "policy", title: "{c.name}", default: "{c.policy}" }},'
             )
     lines.extend(["  },", "  configure(ctx) {"])
 
-    for c in results:
+    for c in cats:
         if c.domain_rules:
             lines.append(
                 f'    ctx.ruleSet("rh-{c.cid}", {{'
@@ -1406,7 +1417,7 @@ def build_pipe_pmod(cfg: dict, results: Sequence[CategoryResult]) -> str:
             )
 
     lines.append("    ctx.rules([")
-    for c in results:
+    for c in cats:
         policy = f"ctx.settings.{c.arg}" if c.arg else f'"{c.policy}"'
         if c.domain_rules:
             lines.append(
@@ -1418,7 +1429,7 @@ def build_pipe_pmod(cfg: dict, results: Sequence[CategoryResult]) -> str:
             )
 
     # 触发 ASN 数据库加载：取 proxy 里本来就有的第一条 IP-ASN（不会改变行为）
-    proxy = next((c for c in results if c.cid == "proxy"), None)
+    proxy = next((c for c in cats if c.cid == "proxy"), None)
     asn = None
     if proxy is not None:
         for r in proxy.other_rules:
@@ -1683,8 +1694,7 @@ def verify_outputs(dist_dir: Path, cfg: dict) -> None:
                 problems.append(f"mihomo/rule-providers.yaml: 引用的规则集为空 → {m.group(1)}")
 
     # ③ Pipe .pmod 的 ruleSet 引用
-    pmod = dist_dir / "pipe" / "RuleHub.pmod"
-    if pmod.exists():
+    for pmod in sorted((dist_dir / "pipe").glob("*.pmod")):
         for raw in pmod.read_text(encoding="utf-8").splitlines():
             m = re.search(r'url:\s*"([^"]+)"', raw)
             if not m:
@@ -1693,10 +1703,10 @@ def verify_outputs(dist_dir: Path, cfg: dict) -> None:
             if target is None:
                 continue
             if not target.exists():
-                problems.append(f"pipe/RuleHub.pmod: 引用的文件不存在 → {m.group(1)}")
+                problems.append(f"pipe/{pmod.name}: 引用的文件不存在 → {m.group(1)}")
                 continue
             if count_rules(target, "/domainset/" in m.group(1)) == 0:
-                problems.append(f"pipe/RuleHub.pmod: 引用的规则集为空 → {m.group(1)}")
+                problems.append(f"pipe/{pmod.name}: 引用的规则集为空 → {m.group(1)}")
 
     if problems:
         raise BuildError("产物自检失败：\n  " + "\n  ".join(problems))
@@ -1912,7 +1922,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             body.append(line)
         write_text(DIST_DIR / "pipe" / "ruleset" / f"{c.cid}.list", "\n".join(body) + "\n")
 
-    write_text(DIST_DIR / "pipe" / "RuleHub.pmod", build_pipe_pmod(cfg, results))
+    for kind, fname in (("all", "RuleHub.pmod"), ("adblock", "RuleHub-Adblock.pmod"), ("routing", "RuleHub-Routing.pmod")):
+        subset = pick(kind)
+        write_text(DIST_DIR / "pipe" / fname, build_pipe_pmod(kind, subset, cfg))
 
     # ---------- Mihomo
     providers: List[str] = []
@@ -2098,24 +2110,35 @@ def build_links(cfg: dict, results: Sequence[CategoryResult], date_str: str) -> 
         rs = f"`{base}/dist/surge/ruleset/{c.cid}.list`" if c.other_rules else "—"
         lines.append(f"| {c.name} | {ds} | {rs} |")
 
-    pmod = DIST_DIR / "pipe" / "RuleHub.pmod"
-    if pmod.exists():
-        psha = hashlib.sha256(pmod.read_bytes()).hexdigest()
+    pmods = [
+        ("全量（分流 + 去广告）", "RuleHub.pmod"),
+        ("仅拦截（STUN + 去广告）", "RuleHub-Adblock.pmod"),
+        ("仅分流", "RuleHub-Routing.pmod"),
+    ]
+    existing = [
+        (label, DIST_DIR / "pipe" / name)
+        for label, name in pmods
+        if (DIST_DIR / "pipe" / name).exists()
+    ]
+    if existing:
+        lines.extend(
+            ["", "## Pipe（.pmod 子模块）", "", "| 用途 | 模块链接 | sha256 |", "|---|---|---|"]
+        )
+        for label, p in existing:
+            psha = hashlib.sha256(p.read_bytes()).hexdigest()
+            lines.append(f"| {label} | `{base}/dist/pipe/{p.name}` | `{psha}` |")
+        full_path = existing[0][1]
+        fsha = hashlib.sha256(full_path.read_bytes()).hexdigest()
         lines.extend(
             [
                 "",
-                "## Pipe（.pmod 子模块）",
-                "",
-                f"- 模块链接：`{base}/dist/pipe/RuleHub.pmod`",
-                f"- sha256：`{psha}`",
-                "",
                 "Pipe 的 JSON5 profile 不能单独运行，需要一个顶层 `.pmod` 来使用它。"
-                "在顶层模块里（profile 与模块放在同一目录）：",
+                "在顶层模块里（profile 与模块放在同一目录；下面以全量为例，换文件名与 sha 即可用另两个）：",
                 "",
                 "```js",
                 "// @pipe-pmod 1",
                 'import profile from "./<你的profile>.json5" with { type: "profile" };',
-                f'import ruleHub from "{base}/dist/pipe/RuleHub.pmod" with {{ type: "pmod", sha256: "{psha}" }};',
+                f'import ruleHub from "{base}/dist/pipe/{full_path.name}" with {{ type: "pmod", sha256: "{fsha}" }};',
                 "",
                 "export default {",
                 '  meta: { name: "My Pipe" },',
@@ -2126,7 +2149,7 @@ def build_links(cfg: dict, results: Sequence[CategoryResult], date_str: str) -> 
                 "};",
                 "```",
                 "",
-                "子模块默认 `proxy_policy=Proxy`；代理组不叫 Proxy 时，在模块设置里改。",
+                "三个子模块互斥，只装一个。默认 `proxy_policy=Proxy`；代理组不叫 Proxy 时在模块设置里改。",
             ]
         )
 

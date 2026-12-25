@@ -113,7 +113,9 @@ rule-hub/
 │   ├── loon/<分类>.list
 │   ├── shadowrocket/<分类>.list
 │   ├── pipe/
-│   │   ├── RuleHub.pmod                 Pipe 子模块（.pmod）
+│   │   ├── RuleHub.pmod                 Pipe 子模块：全量
+│   │   ├── RuleHub-Adblock.pmod         Pipe 子模块：仅拦截
+│   │   ├── RuleHub-Routing.pmod         Pipe 子模块：仅分流
 │   │   └── ruleset/<分类>.list          Pipe 用规则集（IP-CIDR6 已转成 IP-CIDR）
 │   ├── LINKS.md                       全部直链总表
 │   ├── CREDITS.md                     上游清单 + 许可证归属
@@ -299,11 +301,16 @@ RULE-SET,https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/sha
 ### Pipe（.pmod 子模块）
 
 Pipe 用 **JSON5 profile + `.pmod`（JavaScript）模块**，和 Surge 的 `.sgmodule` 不是一套语法。
-本仓库生成一个 **Pipe 子模块** `dist/pipe/RuleHub.pmod`：4 个 policy 设置（默认 `DIRECT / REJECT / Proxy / DIRECT`）、
-7 个 ruleSet（`domain-set` / `surge`，均指回本仓库），规则顺序与 Surge 全量模块一致，不含 `final`。
+本仓库生成三个 **Pipe 子模块**（对应 Surge 的三个模块，每个都带对应的 policy 设置，规则顺序与 Surge 一致，不含 `final`）：
 
-- 模块链接：`https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub.pmod`
-- sha256 见 `LINKS.md`（从链接 import 子模块时必填，否则 Pipe 拒绝）。
+| 文件 | 用途 |
+|---|---|
+| `dist/pipe/RuleHub.pmod` | 全量（白名单 → 拦截 → 代理 → 直连） |
+| `dist/pipe/RuleHub-Adblock.pmod` | 仅拦截（白名单放行 + STUN + 去广告） |
+| `dist/pipe/RuleHub-Routing.pmod` | 仅分流（代理 + 直连） |
+
+- 模块链接：`https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/<上面文件名>`
+- sha256 见 `LINKS.md`（从链接 import 子模块时必填，否则 Pipe 拒绝）；三个模块**互斥，只装一个**。
 
 Pipe 的 profile 不能单独运行，需要一个顶层 `.pmod`。把它和你的 `*.json5` 放同一目录：
 
