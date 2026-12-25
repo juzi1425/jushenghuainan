@@ -21,6 +21,29 @@
 | 海外代理 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/proxy.list` | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/proxy.list` |
 | 直连（Apple + 国内） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/direct.list` | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/direct.list` |
 
+## Pipe（.pmod 子模块）
+
+- 模块链接：`https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub.pmod`
+- sha256：`80fb0ab6cba779679790e2a5d16ffacefd42d3eecda85db9dfe5284886d82317`
+
+Pipe 的 JSON5 profile 不能单独运行，需要一个顶层 `.pmod` 来使用它。在顶层模块里（profile 与模块放在同一目录）：
+
+```js
+// @pipe-pmod 1
+import profile from "./<你的profile>.json5" with { type: "profile" };
+import ruleHub from "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub.pmod" with { type: "pmod", sha256: "80fb0ab6cba779679790e2a5d16ffacefd42d3eecda85db9dfe5284886d82317" };
+
+export default {
+  meta: { name: "My Pipe" },
+  configure(ctx) {
+    ctx.use(ruleHub);
+    ctx.use(profile);
+  },
+};
+```
+
+子模块默认 `proxy_policy=Proxy`；代理组不叫 Proxy 时，在模块设置里改。
+
 ## Mihomo / Clash rule-providers
 
 ```yaml
