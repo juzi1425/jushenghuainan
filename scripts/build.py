@@ -1441,7 +1441,7 @@ def build_pipe_pmod(
             f'      // 触发 Pipe 加载 IP-ASN 数据库；这条 ASN 本来就在代理规则集里'
         )
         lines.append(
-            f'      {{ match: "IP-ASN,{asn}", policy: ctx.settings.{proxy.arg} }},'
+                       f'      {{ match: "IP-ASN,{asn}", policy: ctx.settings.{proxy.arg}, noResolve: true }},'
         )
 
     lines.extend(["    ]);", "  },", "};", ""])
