@@ -166,3 +166,40 @@ categories:
         format: surge-domainset
       - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/China/China_Domain.list"
         format: surge-domainset
+      # 国内厂商细分直连（对应 Plus 模块多出来的直连分类）
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ByteDance/ByteDance.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/WeChat/WeChat.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/JingDong/JingDong.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Kingsoft/Kingsoft.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Baidu/Baidu.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/NetEase/NetEase.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/BiliBili/BiliBili.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/XiaoHongShu/XiaoHongShu.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/MeiTuan/MeiTuan.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Pinduoduo/Pinduoduo.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Douyu/Douyu.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/SFExpress/SFExpress.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ICBC/ICBC.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/CCB/CCB.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/BOC/BOC.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaMobile/ChinaMobile.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaTelecom/ChinaTelecom.list"
+        format: surge-ruleset
+      - url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaUnicom/ChinaUnicom.list"
+        format: surge-ruleset
