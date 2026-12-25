@@ -1,7 +1,7 @@
 # rule-hub · 手机分流与去广告规则仓库
 
 一个**只放规则**的仓库：不存节点、不存 MITM 证书、不存脚本和重写。
-每天自动拉取上游 → 清洗去重 → 应用白名单 → 编译成 Surge / Mihomo / Quantumult X / Loon / Shadowrocket 五套产物。
+每天自动拉取上游 → 清洗去重 → 应用白名单 → 编译成 Surge / Pipe / Mihomo / Quantumult X / Loon / Shadowrocket 六套产物。
 
 ---
 
@@ -112,6 +112,9 @@ rule-hub/
 │   ├── quanx/<分类>.list
 │   ├── loon/<分类>.list
 │   ├── shadowrocket/<分类>.list
+│   ├── pipe/
+│   │   ├── RuleHub.pmod                 Pipe 子模块（.pmod）
+│   │   └── ruleset/<分类>.list          Pipe 用规则集（IP-CIDR6 已转成 IP-CIDR）
 │   ├── LINKS.md                       全部直链总表
 │   ├── CREDITS.md                     上游清单 + 许可证归属
 │   ├── build-report.md                构建统计报告
@@ -292,6 +295,38 @@ RULE-SET,https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/sha
 ```
 
 > **配置示例（未做真机验证）**：`RULE-SET` 行放到 `FINAL` 之前。
+
+### Pipe（.pmod 子模块）
+
+Pipe 用 **JSON5 profile + `.pmod`（JavaScript）模块**，和 Surge 的 `.sgmodule` 不是一套语法。
+本仓库生成一个 **Pipe 子模块** `dist/pipe/RuleHub.pmod`：4 个 policy 设置（默认 `DIRECT / REJECT / Proxy / DIRECT`）、
+7 个 ruleSet（`domain-set` / `surge`，均指回本仓库），规则顺序与 Surge 全量模块一致，不含 `final`。
+
+- 模块链接：`https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub.pmod`
+- sha256 见 `LINKS.md`（从链接 import 子模块时必填，否则 Pipe 拒绝）。
+
+Pipe 的 profile 不能单独运行，需要一个顶层 `.pmod`。把它和你的 `*.json5` 放同一目录：
+
+```js
+// @pipe-pmod 1
+import profile from "./<你的profile>.json5" with { type: "profile" };
+import ruleHub from "https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/pipe/RuleHub.pmod" with { type: "pmod", sha256: "<见 LINKS.md>" };
+
+export default {
+  meta: { name: "My Pipe" },
+  configure(ctx) {
+    ctx.use(ruleHub);
+    ctx.use(profile);
+  },
+};
+```
+
+- 子模块的规则优先于 profile 的规则（与 Surge 模块插到顶部一致）。
+- 默认 `proxy_policy=Proxy`，代理组不叫 Proxy 时在模块设置里改。
+- `domainset` 用 `format: "domain-set"` 直接读 `dist/surge/domainset/*.list`；
+  Pipe 没有 `IP-CIDR6`，所以 ruleset 用 `dist/pipe/ruleset/*.list`（已转成 `IP-CIDR`）。
+- 模块里那一条 `IP-ASN` 规则（取 proxy 规则集里本来就有的 ASN）用于触发 Pipe 加载 ASN 数据库。
+- 本机没有 Pipe 的 `pipe` CLI，只做了 Node 语法检查；请在设备上 `pipe check` / 应用内检查一次。
 
 ---
 

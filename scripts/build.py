@@ -1357,6 +1357,86 @@ def build_module(
     return body
 
 
+def build_pipe_pmod(cfg: dict, results: Sequence[CategoryResult]) -> str:
+    """生成 Pipe 子模块（.pmod）。
+
+    Pipe 的 ruleSets 可以直接读仓库的 domainset（format: domain-set）和
+    ruleset（format: surge）；但 Pipe 没有 IP-CIDR6 规则类型（IP-CIDR 同时支持
+    v4/v6），所以 ruleset 用 dist/pipe/ruleset 下的转换版。
+    Pipe 的 IP-ASN 在下载规则集里要等 ASN 数据库加载；模块自身带一条 IP-ASN
+    规则可触发加载（这里取 proxy 分类里本来就有的一个 ASN，行为不变）。
+    """
+    repo = str(cfg.get("repo") or "OWNER/REPO").strip()
+    branch = str(cfg.get("branch") or "main").strip()
+    base = f"https://raw.githubusercontent.com/{repo}/{branch}"
+    interval = int(cfg.get("update_interval") or 86400)
+    hours = max(1, interval // 3600)
+
+    lines: List[str] = [
+        "// @pipe-pmod 1 module",
+        "// Rule Hub · 全量（分流 + 去广告） · Pipe 子模块",
+        "// 由 rule-hub 自动生成，请勿手改；要改请改 sources/",
+        f"// 规则来源：{repo}",
+        "export default {",
+        "  meta: {",
+        '    name: "Rule Hub · 全量",',
+        f'    desc: "白名单 → 拦截（STUN + 去广告）→ 海外代理 → 直连；规则来自 {repo}。",',
+        "  },",
+        "  settings: {",
+    ]
+    for c in results:
+        if c.arg:
+            lines.append(
+                f'    {c.arg}: {{ type: "policy", title: "{c.name}", default: "{c.policy}" }},'
+            )
+    lines.extend(["  },", "  configure(ctx) {"])
+
+    for c in results:
+        if c.domain_rules:
+            lines.append(
+                f'    ctx.ruleSet("rh-{c.cid}", {{'
+                f' url: "{base}/dist/surge/domainset/{c.cid}.list",'
+                f' format: "domain-set", refresh: "{hours}h" }});'
+            )
+        if c.other_rules:
+            lines.append(
+                f'    ctx.ruleSet("rh-{c.cid}-rules", {{'
+                f' url: "{base}/dist/pipe/ruleset/{c.cid}.list",'
+                f' format: "surge", refresh: "{hours}h" }});'
+            )
+
+    lines.append("    ctx.rules([")
+    for c in results:
+        policy = f"ctx.settings.{c.arg}" if c.arg else f'"{c.policy}"'
+        if c.domain_rules:
+            lines.append(
+                f'      {{ match: "RULE-SET,rh-{c.cid}", policy: {policy} }},'
+            )
+        if c.other_rules:
+            lines.append(
+                f'      {{ match: "RULE-SET,rh-{c.cid}-rules", policy: {policy} }},'
+            )
+
+    # 触发 ASN 数据库加载：取 proxy 里本来就有的第一条 IP-ASN（不会改变行为）
+    proxy = next((c for c in results if c.cid == "proxy"), None)
+    asn = None
+    if proxy is not None:
+        for r in proxy.other_rules:
+            if r.type == "IP-ASN":
+                asn = r.value
+                break
+    if asn and proxy is not None and proxy.arg:
+        lines.append(
+            f'      // 触发 Pipe 加载 IP-ASN 数据库；这条 ASN 本来就在代理规则集里'
+        )
+        lines.append(
+            f'      {{ match: "IP-ASN,{asn}", policy: ctx.settings.{proxy.arg} }},'
+        )
+
+    lines.extend(["    ]);", "  },", "};", ""])
+    return "\n".join(lines)
+
+
 # ---------------------------------------------------------------- 报告
 
 def human_size(n: int) -> str:
@@ -1602,6 +1682,22 @@ def verify_outputs(dist_dir: Path, cfg: dict) -> None:
             if count_rules(target, "/domain/" in m.group(1)) == 0:
                 problems.append(f"mihomo/rule-providers.yaml: 引用的规则集为空 → {m.group(1)}")
 
+    # ③ Pipe .pmod 的 ruleSet 引用
+    pmod = dist_dir / "pipe" / "RuleHub.pmod"
+    if pmod.exists():
+        for raw in pmod.read_text(encoding="utf-8").splitlines():
+            m = re.search(r'url:\s*"([^"]+)"', raw)
+            if not m:
+                continue
+            target = resolve(m.group(1))
+            if target is None:
+                continue
+            if not target.exists():
+                problems.append(f"pipe/RuleHub.pmod: 引用的文件不存在 → {m.group(1)}")
+                continue
+            if count_rules(target, "/domainset/" in m.group(1)) == 0:
+                problems.append(f"pipe/RuleHub.pmod: 引用的规则集为空 → {m.group(1)}")
+
     if problems:
         raise BuildError("产物自检失败：\n  " + "\n  ".join(problems))
 
@@ -1739,7 +1835,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     BUILD_STATE_PATH = staging / ".buildhash"
 
     # ---------- 清理旧产物（只清 staging，不碰 sources/scripts 和真正的 dist）
-    for sub in ("surge", "mihomo", "quanx", "loon", "shadowrocket"):
+    for sub in ("surge", "mihomo", "quanx", "loon", "shadowrocket", "pipe"):
         target = DIST_DIR / sub
         if target.exists():
             for p in sorted(target.rglob("*"), reverse=True):
@@ -1795,6 +1891,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         subset = pick(kind)
         content = build_module(kind, subset, cfg, date_str)
         write_text(DIST_DIR / "surge" / fname, content)
+
+    # ---------- Pipe（.pmod 子模块）
+    # Pipe 支持 RULE-SET 的 format: surge / domain-set，但没有 IP-CIDR6，
+    # 因此单独生成一份把 IP-CIDR6 换成 IP-CIDR 的规则集。
+    for c in results:
+        rs = c.other_rules
+        if not rs:
+            continue
+        body = [
+            f"# rule-hub · {c.name} · Pipe RULE-SET",
+            "# 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/",
+            f"# 条目数：{len(rs)}",
+            *prov[c.cid],
+            "",
+        ]
+        for line in surge_rule_lines(rs, ip_no_resolve):
+            if line.startswith("IP-CIDR6,"):
+                line = "IP-CIDR," + line[len("IP-CIDR6,"):]
+            body.append(line)
+        write_text(DIST_DIR / "pipe" / "ruleset" / f"{c.cid}.list", "\n".join(body) + "\n")
+
+    write_text(DIST_DIR / "pipe" / "RuleHub.pmod", build_pipe_pmod(cfg, results))
 
     # ---------- Mihomo
     providers: List[str] = []
@@ -1979,6 +2097,38 @@ def build_links(cfg: dict, results: Sequence[CategoryResult], date_str: str) -> 
         ds = f"`{base}/dist/surge/domainset/{c.cid}.list`" if c.domain_rules else "—"
         rs = f"`{base}/dist/surge/ruleset/{c.cid}.list`" if c.other_rules else "—"
         lines.append(f"| {c.name} | {ds} | {rs} |")
+
+    pmod = DIST_DIR / "pipe" / "RuleHub.pmod"
+    if pmod.exists():
+        psha = hashlib.sha256(pmod.read_bytes()).hexdigest()
+        lines.extend(
+            [
+                "",
+                "## Pipe（.pmod 子模块）",
+                "",
+                f"- 模块链接：`{base}/dist/pipe/RuleHub.pmod`",
+                f"- sha256：`{psha}`",
+                "",
+                "Pipe 的 JSON5 profile 不能单独运行，需要一个顶层 `.pmod` 来使用它。"
+                "在顶层模块里（profile 与模块放在同一目录）：",
+                "",
+                "```js",
+                "// @pipe-pmod 1",
+                'import profile from "./<你的profile>.json5" with { type: "profile" };',
+                f'import ruleHub from "{base}/dist/pipe/RuleHub.pmod" with {{ type: "pmod", sha256: "{psha}" }};',
+                "",
+                "export default {",
+                '  meta: { name: "My Pipe" },',
+                "  configure(ctx) {",
+                "    ctx.use(ruleHub);",
+                "    ctx.use(profile);",
+                "  },",
+                "};",
+                "```",
+                "",
+                "子模块默认 `proxy_policy=Proxy`；代理组不叫 Proxy 时，在模块设置里改。",
+            ]
+        )
 
     lines.extend(["", "## Mihomo / Clash rule-providers", ""])
     lines.append("```yaml")
