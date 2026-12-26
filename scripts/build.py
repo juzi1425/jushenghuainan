@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import re
 import shutil
@@ -608,6 +609,71 @@ def parse_document(text: str, where: str) -> Tuple[List[Rule], Dict[str, int], L
     return rules, skipped, samples
 
 
+def parse_abp_document(text: str, where: str = "") -> Tuple[List[Rule], Dict[str, int], List[str]]:
+    """严格解析 ABP / EasyList 语法，只取域名级能表达的部分。
+
+    - 接受 `||host^`、`||host`（IP 字面量转 IP-CIDR /32 或 /128）
+    - 纯域名例外 `@@||host^` 从本文件结果里减掉
+    - 其余（元素隐藏 ##/#?#、正则、URL/路径、$选项、通用模式）全部跳过并计数
+    """
+    rules: List[Rule] = []
+    skipped: Dict[str, int] = {}
+    samples: List[str] = []
+    exceptions: Set[str] = set()
+
+    def skip(reason: str, line: str) -> None:
+        skipped[reason] = skipped.get(reason, 0) + 1
+        if len(samples) < 8:
+            samples.append(f"{reason} ⟵ {line[:70]}")
+
+    for raw in text.splitlines():
+        s = raw.strip()
+        if not s or s.startswith(("!", "[", "#")):
+            continue
+        if any(marker in s for marker in ("##", "#@#", "#?#", "#$#", "#@$#")):
+            skip("元素隐藏规则", s)
+            continue
+        exc = re.fullmatch(r"@@\|\|([A-Za-z0-9][A-Za-z0-9._-]*)\^?", s)
+        if exc:
+            exceptions.add(exc.group(1).lower())
+            continue
+        if s.startswith("@@"):
+            skip("例外规则（带路径/选项，域名层不可用）", s)
+            continue
+        m = re.fullmatch(r"\|\|([A-Za-z0-9][A-Za-z0-9._:-]*)\^?", s)
+        if m:
+            host = m.group(1).lower()
+            try:
+                ip = ipaddress.ip_address(host)
+            except ValueError:
+                ip = None
+            if ip is not None:
+                cidr = host + ("/32" if ip.version == 4 else "/128")
+                rules.append(Rule("IP-CIDR" if ip.version == 4 else "IP-CIDR6", cidr))
+            elif valid_suffix(host):
+                rules.append(Rule("DOMAIN-SUFFIX", host))
+            else:
+                skip("非法域名", s)
+            continue
+        if s.startswith("||"):
+            skip("带路径/选项的规则", s)
+            continue
+        skip("非域名规则", s)
+
+    if exceptions:
+        kept: List[Rule] = []
+        for r in rules:
+            if r.type in ("DOMAIN", "DOMAIN-SUFFIX"):
+                v = r.value.lower()
+                if any(v == e or v.endswith("." + e) for e in exceptions):
+                    skip("被 @@ 例外免除", r.value)
+                    continue
+            kept.append(r)
+        rules = kept
+
+    return rules, skipped, samples
+
+
 # ---------------------------------------------------------------- 压缩
 
 def covered_by_suffix(domain: str, suffixes: Set[str], include_self: bool = True) -> bool:
@@ -899,7 +965,10 @@ def build_category(cat: dict, cfg: dict, wl: Whitelist, offline: bool) -> Catego
         info.origin = origin
         if origin == "network":
             info.content = text
-        rules, skipped, samples = parse_document(text, url)
+        if str(src.get("format") or "").strip().lower() == "abp":
+            rules, skipped, samples = parse_abp_document(text, url)
+        else:
+            rules, skipped, samples = parse_document(text, url)
         info.parsed = len(rules)
         # 唯一规则数：用于条数暴跌熔断（否则上游把同一条重复 N 次就能绕过检查）
         info.unique = len({(r.type, r.value, r.opts) for r in rules})
@@ -1441,7 +1510,7 @@ def build_pipe_pmod(
             f'      // 触发 Pipe 加载 IP-ASN 数据库；这条 ASN 本来就在代理规则集里'
         )
         lines.append(
-                       f'      {{ match: "IP-ASN,{asn}", policy: ctx.settings.{proxy.arg}, noResolve: true }},'
+            f'      {{ match: "IP-ASN,{asn}", policy: ctx.settings.{proxy.arg} }},'
         )
 
     lines.extend(["    ]);", "  },", "};", ""])
