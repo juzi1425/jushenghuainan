@@ -1,7 +1,24 @@
 {
   "counts": {
-    "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge.list": 977,
+    "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge.list": 991,
     "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/anti-ad-surge2.txt": 105430,
+    "https://raw.githubusercontent.com/AdAway/adaway.github.io/master/hosts.txt": 6538,
+    "https://raw.githubusercontent.com/Cats-Team/AdRules/main/dns.txt": 230243,
+    "https://raw.githubusercontent.com/easylist/easylistchina/master/easylistchina.txt": 5531,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.apple.txt": 97,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.huawei.txt": 147,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.samsung.txt": 194,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.oppo-realme.txt": 512,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.vivo.txt": 299,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.xiaomi.txt": 364,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.tiktok.txt": 540,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.winoffice.txt": 399,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.amazon.txt": 374,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.lgwebos.txt": 463,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.roku.txt": 54,
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/doh-vpn-proxy-bypass.txt": 15401,
+    "https://raw.githubusercontent.com/hoshsadiq/adblock-nocoin-list/master/hosts.txt": 312,
+    "https://raw.githubusercontent.com/VirgilClyne/GetSomeFries/main/ruleset/HTTPDNS.Block.list": 64,
     "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/OpenAI/OpenAI.list": 35,
     "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Anthropic/Anthropic.list": 3,
     "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/YouTube/YouTube.list": 183,
@@ -38,5 +55,5 @@
     "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaTelecom/ChinaTelecom.list": 83,
     "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaUnicom/ChinaUnicom.list": 34
   },
-  "date": "2026-12-26 08:10 (+0800)"
+  "date": "2026-12-26 16:18 (+0800)"
 }

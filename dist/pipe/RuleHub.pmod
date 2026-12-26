@@ -30,7 +30,7 @@ export default {
       { match: "RULE-SET,rh-direct", policy: ctx.settings.direct_policy },
       { match: "RULE-SET,rh-direct-rules", policy: ctx.settings.direct_policy },
       // 触发 Pipe 加载 IP-ASN 数据库；这条 ASN 本来就在代理规则集里
-      { match: "IP-ASN,20473", policy: ctx.settings.proxy_policy, noResolve: true },
+      { match: "IP-ASN,20473", policy: ctx.settings.proxy_policy },
     ]);
   },
 };

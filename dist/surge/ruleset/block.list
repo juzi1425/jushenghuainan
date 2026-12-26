@@ -1,11 +1,50 @@
 # rule-hub · 拦截（STUN + 去广告） · RULE-SET
 # 由 scripts/build.py 自动生成，请勿手改；要改请改 sources/
-# 条目数：3
-# 来源：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-26 08:10 (+0800)
-# 来源：privacy-protection-tools/anti-AD（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-26 08:10 (+0800)
-# 来源：本仓库自建 sources/custom/adblock.txt · 修改日期 2026-12-26 08:10 (+0800)
-# 来源：本仓库自建 sources/custom/stun.txt · 修改日期 2026-12-26 08:10 (+0800)
+# 条目数：36
+# 来源：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-26 16:18 (+0800)
+# 来源：privacy-protection-tools/anti-AD（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-26 16:18 (+0800)
+# 来源：AdAway/adaway.github.io（CC BY 3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-26 16:18 (+0800)
+# 来源：Cats-Team/AdRules（0BSD）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-26 16:18 (+0800)
+# 来源：easylist/easylistchina（GPL-3.0 / CC BY-SA 3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-26 16:18 (+0800)
+# 来源：hagezi/dns-blocklists（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-26 16:18 (+0800)
+# 来源：hoshsadiq/adblock-nocoin-list（MIT）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-26 16:18 (+0800)
+# 来源：VirgilClyne/GetSomeFries（GPL-3.0）· 已修改：去重 → 父域压缩 → 白名单剔除 → 格式转换 · 修改日期 2026-12-26 16:18 (+0800)
+# 来源：本仓库自建 sources/custom/adblock.txt · 修改日期 2026-12-26 16:18 (+0800)
+# 来源：本仓库自建 sources/custom/stun.txt · 修改日期 2026-12-26 16:18 (+0800)
 
 DOMAIN-WILDCARD,ads*.zijieapi.com
 DOMAIN-KEYWORD,-ad-sign
 DOMAIN-KEYWORD,orange-sign
+IP-CIDR,101.124.19.122/32,no-resolve
+IP-CIDR,103.224.222.208/32,no-resolve
+IP-CIDR,115.236.121.195/32,no-resolve
+IP-CIDR,115.236.121.51/32,no-resolve
+IP-CIDR,118.89.204.198/32,no-resolve
+IP-CIDR,119.29.29.98/32,no-resolve
+IP-CIDR,119.29.29.99/32,no-resolve
+IP-CIDR,123.151.54.50/32,no-resolve
+IP-CIDR,154.7.80.158/32,no-resolve
+IP-CIDR,180.76.76.112/32,no-resolve
+IP-CIDR,180.76.76.200/32,no-resolve
+IP-CIDR,180.76.76.220/32,no-resolve
+IP-CIDR,182.254.116.117/32,no-resolve
+IP-CIDR,182.254.118.119/32,no-resolve
+IP-CIDR,194.59.220.161/32,no-resolve
+IP-CIDR,202.90.108.13/32,no-resolve
+IP-CIDR,202.90.110.46/32,no-resolve
+IP-CIDR,203.107.1.0/24,no-resolve
+IP-CIDR,205.209.138.102/32,no-resolve
+IP-CIDR,23.231.151.252/32,no-resolve
+IP-CIDR,39.97.128.148/32,no-resolve
+IP-CIDR,39.97.130.51/32,no-resolve
+IP-CIDR,42.187.182.106/32,no-resolve
+IP-CIDR,42.187.182.123/32,no-resolve
+IP-CIDR,42.187.184.154/32,no-resolve
+IP-CIDR,42.81.232.18/32,no-resolve
+IP-CIDR,59.111.239.61/32,no-resolve
+IP-CIDR,59.111.239.62/32,no-resolve
+IP-CIDR,60.190.139.164/32,no-resolve
+IP-CIDR6,2402:4e00:1200:ed00:0:9089:6dac:96b6/128,no-resolve
+IP-CIDR6,2402:4e00:1900:1700:0:9554:1ad9:c3a/128,no-resolve
+IP-CIDR6,2402:db40:5100:1011::5/128,no-resolve
+IP-CIDR6,240e:928:1400:10::25/128,no-resolve

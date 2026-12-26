@@ -4,11 +4,11 @@
 #!arguments=whitelist_policy:DIRECT,block_policy:REJECT
 #!arguments-desc=按需改成你主配置里的策略组名。个人白名单=whitelist_policy；拦截（STUN + 去广告）=block_policy
 #!requirement=SYSTEM = 'iOS' || SYSTEM = 'macOS'
-#!date=2026-12-26 08:10 (+0800)
+#!date=2026-12-26 16:18 (+0800)
 
 # 由 rule-hub 自动生成，请勿手改
 # 优先级说明：模块 [Rule] 会被 Surge 插到主配置规则表的最顶端
-# 上游：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）、privacy-protection-tools/anti-AD（MIT） · 已修改（去重/父域压缩/白名单剔除/格式转换）
+# 上游：TG-Twilight/AWAvenue-Ads-Rule（GPL-3.0）、privacy-protection-tools/anti-AD（MIT）、AdAway/adaway.github.io（CC BY 3.0）、Cats-Team/AdRules（0BSD）、easylist/easylistchina（GPL-3.0 / CC BY-SA 3.0）、hagezi/dns-blocklists（GPL-3.0）、hoshsadiq/adblock-nocoin-list（MIT）、VirgilClyne/GetSomeFries（GPL-3.0） · 已修改（去重/父域压缩/白名单剔除/格式转换）
 
 [Rule]
 
