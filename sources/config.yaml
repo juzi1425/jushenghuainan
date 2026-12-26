@@ -64,36 +64,6 @@ upstreams:
     author: blackmatrix7
     license: GPL-2.0
     license_url: "https://github.com/blackmatrix7/ios_rule_script/blob/master/LICENSE"
-  AdAway/adaway.github.io:
-    name: AdAway default blocklist
-    author: AdAway
-    license: CC BY 3.0
-    license_url: "https://github.com/AdAway/adaway.github.io/blob/master/LICENSE.md"
-  Cats-Team/AdRules:
-    name: AdRules DNS List
-    author: Cats-Team
-    license: 0BSD
-    license_url: "https://github.com/Cats-Team/AdRules/blob/master/LICENSE"
-  easylist/easylistchina:
-    name: EasyList China
-    author: easylist
-    license: "GPL-3.0 / CC BY-SA 3.0"
-    license_url: "https://github.com/easylist/easylistchina"
-  hagezi/dns-blocklists:
-    name: HaGeZi DNS Blocklists
-    author: hagezi
-    license: GPL-3.0
-    license_url: "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE"
-  hoshsadiq/adblock-nocoin-list:
-    name: NoCoin Filter
-    author: hoshsadiq
-    license: MIT
-    license_url: "https://github.com/hoshsadiq/adblock-nocoin-list/blob/master/LICENSE"
-  VirgilClyne/GetSomeFries:
-    name: GetSomeFries
-    author: VirgilClyne
-    license: GPL-3.0
-    license_url: "https://github.com/VirgilClyne/GetSomeFries/blob/main/LICENSE"
 
 # ------------------------------------------------------------
 # 分类定义
@@ -137,47 +107,6 @@ categories:
         format: surge-domainset
       - url: "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/anti-ad-surge2.txt"
         format: surge-domainset
-      # AdAway 默认 hosts（adaway.org/hosts.txt 的 GitHub 源）
-      - url: "https://raw.githubusercontent.com/AdAway/adaway.github.io/master/hosts.txt"
-        format: hosts
-      # AdRules DNS 列表（ABP 语法，由新的严格 ABP 解析器处理）
-      - url: "https://raw.githubusercontent.com/Cats-Team/AdRules/main/dns.txt"
-        format: abp
-      # EasyList China（同上，只取纯域名部分）
-      - url: "https://raw.githubusercontent.com/easylist/easylistchina/master/easylistchina.txt"
-        format: abp
-      # HaGeZi Native Tracker（按厂商，11 个）
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.apple.txt"
-        format: abp
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.huawei.txt"
-        format: abp
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.samsung.txt"
-        format: abp
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.oppo-realme.txt"
-        format: abp
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.vivo.txt"
-        format: abp
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.xiaomi.txt"
-        format: abp
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.tiktok.txt"
-        format: abp
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.winoffice.txt"
-        format: abp
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.amazon.txt"
-        format: abp
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.lgwebos.txt"
-        format: abp
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.roku.txt"
-        format: abp
-      # HaGeZi DoH/VPN/Tor/Proxy Bypass
-      - url: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/doh-vpn-proxy-bypass.txt"
-        format: abp
-      # NoCoin 挖矿列表（hosts）
-      - url: "https://raw.githubusercontent.com/hoshsadiq/adblock-nocoin-list/master/hosts.txt"
-        format: hosts
-      # GetSomeFries HTTPDNS（Surge 规则集：DOMAIN + IP-CIDR）
-      - url: "https://raw.githubusercontent.com/VirgilClyne/GetSomeFries/main/ruleset/HTTPDNS.Block.list"
-        format: surge-ruleset
 
   # ③ 海外代理：AI / 流媒体 / 游戏 / 海外通用
   #    注意：game 必须在 direct 之前，否则 supercell.com 会被国内直连抢走

@@ -131,7 +131,7 @@ rule-hub/
 | 分类 | 策略 | 组成 | 对应 custom 文件 |
 |---|---|---|---|
 | `whitelist` | DIRECT | 个人白名单 | `whitelist.txt` |
-| `block` | REJECT | STUN 拦截 + 去广告（AWAvenue、anti-AD、AdAway、AdRules、EasyList China、Hagezi、NoCoin、HTTPDNS 等） | `adblock.txt`、`stun.txt` |
+| `block` | REJECT | STUN 拦截 + 去广告（AWAvenue + anti-AD） | `adblock.txt`、`stun.txt` |
 | `proxy` | Proxy | AI + 流媒体 + 游戏 + 海外通用 | `ai.txt`、`streaming.txt`、`game.txt`、`global.txt` |
 | `direct` | DIRECT | Apple + 国内直连 | `apple.txt`、`cn.txt` |
 
@@ -332,7 +332,7 @@ export default {
 - 默认 `proxy_policy=Proxy`，代理组不叫 Proxy 时在模块设置里改。
 - `domainset` 用 `format: "domain-set"` 直接读 `dist/surge/domainset/*.list`；
   Pipe 没有 `IP-CIDR6`，所以 ruleset 用 `dist/pipe/ruleset/*.list`（已转成 `IP-CIDR`）。
-- 模块里那一条 `IP-ASN` 规则（取 proxy 规则集里本来就有的 ASN）用于触发 Pipe 加载 ASN 数据库；它带 `noResolve: true`，不会触发 DNS 查询。
+- 模块里那一条 `IP-ASN` 规则（取 proxy 规则集里本来就有的 ASN）用于触发 Pipe 加载 ASN 数据库。
 - 本机没有 Pipe 的 `pipe` CLI，只做了 Node 语法检查；请在设备上 `pipe check` / 应用内检查一次。
 
 ---
@@ -345,7 +345,6 @@ export default {
 | 模块里绝不写 `FINAL` | 模块规则在主配置之前，写 FINAL 会截胡主配置兜底 |
 | 分类按「策略 + 优先级」合并成 4 张 | 一张规则集只能有一个策略；合并减少查表次数（实测 0.55 → 0.41ms） |
 | 保留 23 条 `DOMAIN-KEYWORD` | 匹配随机子域，无法穷举成 SUFFIX |
-| ABP / EasyList 列表用严格解析 | 只取 `\|\|host^` 纯域名；元素隐藏、路径、`$` 选项、正则全部丢弃；`@@\|\|host^` 纯域名例外做减法 |
 | IP 类规则自动补 `no-resolve` | 避免匹配阶段触发多余 DNS |
 | QX 产物剥掉 `no-resolve` | QX 不支持该修饰符 |
 | `.cn` 单标签后缀放 RULE-SET | DOMAIN-SET 里的 `.cn` 语义依赖实现，`DOMAIN-SUFFIX,cn` 无歧义 |
