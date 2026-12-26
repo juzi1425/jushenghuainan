@@ -332,7 +332,7 @@ export default {
 - 默认 `proxy_policy=Proxy`，代理组不叫 Proxy 时在模块设置里改。
 - `domainset` 用 `format: "domain-set"` 直接读 `dist/surge/domainset/*.list`；
   Pipe 没有 `IP-CIDR6`，所以 ruleset 用 `dist/pipe/ruleset/*.list`（已转成 `IP-CIDR`）。
-- 模块里那一条 `IP-ASN` 规则（取 proxy 规则集里本来就有的 ASN）用于触发 Pipe 加载 ASN 数据库。
+- 模块里那一条 `IP-ASN` 规则（取 proxy 规则集里本来就有的 ASN）用于触发 Pipe 加载 ASN 数据库；它带 `noResolve: true`，不会触发 DNS 查询。
 - 本机没有 Pipe 的 `pipe` CLI，只做了 Node 语法检查；请在设备上 `pipe check` / 应用内检查一次。
 
 ---
