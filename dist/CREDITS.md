@@ -12,7 +12,7 @@
 
 | 上游仓库 | 名称 | 作者 | 许可证 | LICENSE 原文 | 引用分类 | 解析条数 |
 |---|---|---|---|---|---|---:|
-| [TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) | AWAvenue-Ads-Rule | TG-Twilight | GPL-3.0 | [原文](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/main/LICENSE) | `block` | 1014 |
+| [TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) | AWAvenue-Ads-Rule | TG-Twilight | GPL-3.0 | [原文](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/main/LICENSE) | `block` | 1025 |
 | [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) | ios_rule_script | blackmatrix7 | GPL-2.0 | [原文](https://github.com/blackmatrix7/ios_rule_script/blob/master/LICENSE) | `proxy`、`direct` | 10184 |
 | [privacy-protection-tools/anti-AD](https://github.com/privacy-protection-tools/anti-AD) | anti-AD | gently | MIT | [原文](https://github.com/privacy-protection-tools/anti-AD/blob/master/LICENSE) | `block` | 107233 |
 

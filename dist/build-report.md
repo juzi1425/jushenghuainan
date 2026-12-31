@@ -11,7 +11,7 @@
 | 分类 | 默认策略 | 上游条数 | 去重 | 父域吸收 | 白名单剔除 | 跨分类 | 域名条目 | 其它条目 | 最终 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 个人白名单 `whitelist` | DIRECT | 6 | 0 | 0 | 0 | 0 | 6 | 0 | **6** |
-| 拦截（STUN + 去广告） `block` | REJECT | 108369 | 754 | 298 | 16 | 0 | 107298 | 3 | **107301** |
+| 拦截（STUN + 去广告） `block` | REJECT | 108380 | 752 | 311 | 16 | 0 | 107298 | 3 | **107301** |
 | 海外代理 `proxy` | Proxy | 2913 | 6 | 18 | 0 | 0 | 1659 | 1230 | **2889** |
 | 直连（Apple + 国内） `direct` | DIRECT | 7278 | 560 | 492 | 0 | 3 | 5880 | 343 | **6223** |
 
@@ -19,7 +19,7 @@
 
 | 分类 | 来源 | 状态 | 解析条数 | 唯一 | 跳过 |
 |---|---|---|---:|---:|---:|
-| block | `https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/mai...` | 联网 | 1014 | 1009 | 0 |
+| block | `https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/mai...` | 联网 | 1025 | 1020 | 0 |
 | block | `https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/...` | 联网 | 107233 | 107233 | 0 |
 | block | `本仓库自建 sources/custom/adblock.txt` | 本地 | 120 | 120 | 0 |
 | block | `本仓库自建 sources/custom/stun.txt` | 本地 | 2 | 2 | 0 |
