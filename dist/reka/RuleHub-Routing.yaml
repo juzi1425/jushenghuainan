@@ -1,0 +1,26 @@
+# Rule Hub · 仅分流 · Reka Rule Pool
+# 由 rule-hub 自动生成，请勿手改；要改请改 sources/
+# 海外代理 → 直连（AI / 流媒体 / 游戏 / Apple / 国内）；规则来源：juzi1425/jushenghuainan
+schema-version: 1
+rule-sets:
+  rh-proxy:
+    behavior: domain
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/proxy.list
+    interval: 86400
+  rh-proxy-rules:
+    behavior: classical
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/proxy.list
+    interval: 86400
+  rh-direct:
+    behavior: domain
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/direct.list
+    interval: 86400
+  rh-direct-rules:
+    behavior: classical
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/direct.list
+    interval: 86400
+rules:
+  - RULE-SET, rh-proxy, proxy
+  - RULE-SET, rh-proxy-rules, proxy
+  - RULE-SET, rh-direct, direct
+  - RULE-SET, rh-direct-rules, direct

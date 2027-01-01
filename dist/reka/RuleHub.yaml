@@ -1,0 +1,41 @@
+# Rule Hub · 全量 · Reka Rule Pool
+# 由 rule-hub 自动生成，请勿手改；要改请改 sources/
+# 白名单 → 拦截（STUN + 去广告）→ 海外代理 → 直连；规则来源：juzi1425/jushenghuainan
+schema-version: 1
+rule-sets:
+  rh-whitelist:
+    behavior: domain
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/whitelist.list
+    interval: 86400
+  rh-block:
+    behavior: domain
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/block.list
+    interval: 86400
+  rh-block-rules:
+    behavior: classical
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/block.list
+    interval: 86400
+  rh-proxy:
+    behavior: domain
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/proxy.list
+    interval: 86400
+  rh-proxy-rules:
+    behavior: classical
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/proxy.list
+    interval: 86400
+  rh-direct:
+    behavior: domain
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/direct.list
+    interval: 86400
+  rh-direct-rules:
+    behavior: classical
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/direct.list
+    interval: 86400
+rules:
+  - RULE-SET, rh-whitelist, direct
+  - RULE-SET, rh-block, reject
+  - RULE-SET, rh-block-rules, reject
+  - RULE-SET, rh-proxy, proxy
+  - RULE-SET, rh-proxy-rules, proxy
+  - RULE-SET, rh-direct, direct
+  - RULE-SET, rh-direct-rules, direct

@@ -1,6 +1,6 @@
 # 订阅直链总表
 
-- 生成时间：`2026-12-29 11:02 (+0800)`
+- 生成时间：`2027-01-01 09:21 (+0800)`
 - 仓库：`juzi1425/jushenghuainan`（分支 `main`）
 - 所有链接均为 GitHub Raw 直链，不需要 token
 
@@ -46,6 +46,17 @@ export default {
 ```
 
 三个子模块互斥，只装一个。默认 `proxy_policy=Proxy`；代理组不叫 Proxy 时在模块设置里改。
+
+## Reka（远程 Rule Pool）
+
+| 用途 | 链接 |
+|---|---|
+| 全量（分流 + 去广告） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/reka/RuleHub.yaml` |
+| 仅拦截（STUN + 去广告） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/reka/RuleHub-Adblock.yaml` |
+| 仅分流 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/reka/RuleHub-Routing.yaml` |
+
+Reka → Profiles → Rule Pool → `+` → Attach Rule Pool → Remote，粘贴对应链接，添加后启用。
+规则池不含 MATCH（兜底交给主配置）；`proxy` 是插槽（slot），挂载时自动绑定到代理组，`direct` / `reject` 为内置目标。规则集从 `dist/surge/domainset/*.list`（domain）和 `dist/surge/ruleset/*.list`（classical）读取，按 `update_interval` 自动更新；池里只有规则，不含节点。
 
 ## Mihomo / Clash rule-providers
 

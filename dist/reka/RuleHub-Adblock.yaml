@@ -1,0 +1,21 @@
+# Rule Hub · 仅拦截 · Reka Rule Pool
+# 由 rule-hub 自动生成，请勿手改；要改请改 sources/
+# 白名单放行 + STUN + 去广告拦截；规则来源：juzi1425/jushenghuainan
+schema-version: 1
+rule-sets:
+  rh-whitelist:
+    behavior: domain
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/whitelist.list
+    interval: 86400
+  rh-block:
+    behavior: domain
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/block.list
+    interval: 86400
+  rh-block-rules:
+    behavior: classical
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/block.list
+    interval: 86400
+rules:
+  - RULE-SET, rh-whitelist, direct
+  - RULE-SET, rh-block, reject
+  - RULE-SET, rh-block-rules, reject
