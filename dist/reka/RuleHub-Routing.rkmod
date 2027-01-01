@@ -1,0 +1,43 @@
+# Rule Hub · 仅分流 · Reka Module (.rkmod)
+# 由 rule-hub 自动生成，请勿手改；要改请改 sources/
+# 海外代理 → 直连（AI / 流媒体 / 游戏 / Apple / 国内）；规则来源：juzi1425/jushenghuainan
+schema-version: 1
+kind: module
+meta:
+  id: juzi1425.rulehub-routing
+  name: Rule Hub · 仅分流
+  description: "海外代理 → 直连（AI / 流媒体 / 游戏 / Apple / 国内）；规则来自 juzi1425/jushenghuainan。"
+  version: 1.0.0
+  author: juzi1425
+  homepage: https://github.com/juzi1425/jushenghuainan
+arguments:
+  proxy-policy:
+    type: policy
+    default: Proxy
+    label: 代理策略
+  direct-policy:
+    type: policy
+    default: direct
+    label: 直连策略
+rule-sets:
+  rh-proxy:
+    behavior: domain
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/proxy.list
+  rh-proxy-rules:
+    behavior: classical
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/proxy.list
+  rh-direct:
+    behavior: domain
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/domainset/direct.list
+  rh-direct-rules:
+    behavior: classical
+    url: https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/surge/ruleset/direct.list
+rules:
+  - match: RULE-SET, rh-proxy
+    policy: $arg.proxy-policy
+  - match: RULE-SET, rh-proxy-rules
+    policy: $arg.proxy-policy
+  - match: RULE-SET, rh-direct
+    policy: $arg.direct-policy
+  - match: RULE-SET, rh-direct-rules
+    policy: $arg.direct-policy

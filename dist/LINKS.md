@@ -58,6 +58,18 @@ export default {
 Reka → Profiles → Rule Pool → `+` → Attach Rule Pool → Remote，粘贴对应链接，添加后启用。
 规则池不含 MATCH（兜底交给主配置）；`proxy` 是插槽（slot），挂载时自动绑定到代理组，`direct` / `reject` 为内置目标。规则集从 `dist/surge/domainset/*.list`（domain）和 `dist/surge/ruleset/*.list`（classical）读取，按 `update_interval` 自动更新；池里只有规则，不含节点。
 
+## Reka（.rkmod 模块）
+
+| 用途 | 链接 |
+|---|---|
+| 全量（分流 + 去广告） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/reka/RuleHub.rkmod` |
+| 仅拦截（STUN + 去广告） | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/reka/RuleHub-Adblock.rkmod` |
+| 仅分流 | `https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/reka/RuleHub-Routing.rkmod` |
+
+Reka → Modules → 添加模块 → 从 URL 安装（先显示“预览模块”，再点“安装并启用”）。模块必须带 `kind: module`；模块规则会优先于主配置规则。
+模块参数可以改四个策略目标：默认 白名单=`direct`、拦截=`reject`、代理=`Proxy`、直连=`direct`；代理组不叫 `Proxy` 时在模块参数里改。
+Rule Pool 与 .rkmod 模块二选一（同一用途别同时启用，否则规则重复）。
+
 ## Mihomo / Clash rule-providers
 
 ```yaml
