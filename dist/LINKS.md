@@ -1,6 +1,6 @@
 # 订阅直链总表
 
-- 生成时间：`2027-01-01 09:21 (+0800)`
+- 生成时间：`2027-01-01 09:50 (+0800)`
 - 仓库：`juzi1425/jushenghuainan`（分支 `main`）
 - 所有链接均为 GitHub Raw 直链，不需要 token
 
@@ -57,6 +57,7 @@ export default {
 
 Reka → Profiles → Rule Pool → `+` → Attach Rule Pool → Remote，粘贴对应链接，添加后启用。
 规则池不含 MATCH（兜底交给主配置）；`proxy` 是插槽（slot），挂载时自动绑定到代理组，`direct` / `reject` 为内置目标。规则集从 `dist/surge/domainset/*.list`（domain）和 `dist/surge/ruleset/*.list`（classical）读取，按 `update_interval` 自动更新；池里只有规则，不含节点。
+⚠️ 规则池默认是 `default` 优先级，排在 profile 自己的规则之后（管线：highest → 本配置/拖拽 → default → lowest → MATCH）。如果 profile 自己已有 `IP-CIDR,100.64.0.0/10,DIRECT` 这类规则，会先命中；要像 Surge 模块一样置顶，请把 Rule Pool 设为 highest 或改用 .rkmod 模块。
 
 ## Reka（.rkmod 模块）
 
