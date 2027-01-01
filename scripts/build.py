@@ -1519,6 +1519,102 @@ def build_reka_pool(
     return "\n".join(lines)
 
 
+def build_reka_module(
+    kind: str,
+    cats: Sequence[CategoryResult],
+    cfg: dict,
+) -> str:
+    """生成 Reka 原生模块（.rkmod）。
+
+    Reka 的模块必须带 `kind: module`；只写规则池的字段（schema-version + rules）
+    会被模块导入器当成“未知模块字段”。模块规则会排在主配置规则之前，
+    等价于 Surge 模块。四个分类各留一个 policy 参数，默认值对齐 Surge 模块。
+    """
+    repo = str(cfg.get("repo") or "OWNER/REPO").strip()
+    branch = str(cfg.get("branch") or "main").strip()
+    base = f"https://raw.githubusercontent.com/{repo}/{branch}"
+
+    names = {
+        "all": ("Rule Hub · 全量（分流 + 去广告）", "白名单 → 拦截（STUN + 去广告）→ 海外代理 → 直连"),
+        "adblock": ("Rule Hub · 仅拦截", "白名单放行 + STUN + 去广告拦截"),
+        "routing": ("Rule Hub · 仅分流", "海外代理 → 直连（AI / 流媒体 / 游戏 / Apple / 国内）"),
+    }
+    title, desc = names[kind]
+    mod_id = {
+        "all": "juzi1425.rulehub",
+        "adblock": "juzi1425.rulehub-adblock",
+        "routing": "juzi1425.rulehub-routing",
+    }[kind]
+
+    def default_policy(c: CategoryResult) -> str:
+        if c.cid == "block":
+            return "reject"
+        if c.cid == "proxy":
+            return "Proxy"
+        return "direct"
+
+    lines: List[str] = [
+        f"# {title} · Reka Module (.rkmod)",
+        "# 由 rule-hub 自动生成，请勿手改；要改请改 sources/",
+        f"# {desc}；规则来源：{repo}",
+        "schema-version: 1",
+        "kind: module",
+        "meta:",
+        f"  id: {mod_id}",
+        f"  name: {title}",
+        f'  description: "{desc}；规则来自 {repo}。"',
+        "  version: 1.0.0",
+        "  author: juzi1425",
+        f"  homepage: https://github.com/{repo}",
+    ]
+
+    lines.append("arguments:")
+    for c in cats:
+        if not c.arg:
+            continue
+        label = {"whitelist": "白名单策略", "block": "拦截策略", "proxy": "代理策略", "direct": "直连策略"}.get(c.cid, c.name)
+        lines.extend(
+            [
+                f"  {c.arg.replace('_', '-')}:",
+                "    type: policy",
+                f"    default: {default_policy(c)}",
+                f"    label: {label}",
+            ]
+        )
+
+    lines.append("rule-sets:")
+    for c in cats:
+        if c.domain_rules:
+            lines.extend(
+                [
+                    f"  rh-{c.cid}:",
+                    "    behavior: domain",
+                    f"    url: {base}/dist/surge/domainset/{c.cid}.list",
+                ]
+            )
+        if c.other_rules:
+            lines.extend(
+                [
+                    f"  rh-{c.cid}-rules:",
+                    "    behavior: classical",
+                    f"    url: {base}/dist/surge/ruleset/{c.cid}.list",
+                ]
+            )
+
+    lines.append("rules:")
+    for c in cats:
+        if c.arg:
+            policy = "$arg." + c.arg.replace("_", "-")
+        else:
+            policy = default_policy(c)
+        if c.domain_rules:
+            lines.extend([f"  - match: RULE-SET, rh-{c.cid}", f"    policy: {policy}"])
+        if c.other_rules:
+            lines.extend([f"  - match: RULE-SET, rh-{c.cid}-rules", f"    policy: {policy}"])
+    lines.append("")
+    return "\n".join(lines)
+
+
 # ---------------------------------------------------------------- 报告
 
 def human_size(n: int) -> str:
@@ -1779,14 +1875,17 @@ def verify_outputs(dist_dir: Path, cfg: dict) -> None:
             if count_rules(target, "/domainset/" in m.group(1)) == 0:
                 problems.append(f"pipe/{pmod.name}: 引用的规则集为空 → {m.group(1)}")
 
-    # ④ Reka Rule Pool 的 rule-set 引用
-    for yml in sorted((dist_dir / "reka").glob("*.yaml")):
+    # ④ Reka Rule Pool / Module 的 rule-set 引用
+    reka_files = sorted(list((dist_dir / "reka").glob("*.yaml")) + list((dist_dir / "reka").glob("*.rkmod")))
+    for yml in reka_files:
         text = yml.read_text(encoding="utf-8")
         defined = set(
             re.findall(r"^  ([A-Za-z0-9][A-Za-z0-9._-]*):\s*$", text, re.M)
         )
         for raw in text.splitlines():
             m = re.match(r"^  - RULE-SET,\s*([^,]+),", raw)
+            if not m:
+                m = re.match(r"^\s+- match:\s*RULE-SET,\s*(.+?)\s*$", raw)
             if m and m.group(1).strip() not in defined:
                 problems.append(
                     f"reka/{yml.name}: 规则引用了未定义的规则集 → {m.group(1).strip()}"
@@ -2027,6 +2126,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for kind, fname in (("all", "RuleHub.yaml"), ("adblock", "RuleHub-Adblock.yaml"), ("routing", "RuleHub-Routing.yaml")):
         subset = pick(kind)
         write_text(DIST_DIR / "reka" / fname, build_reka_pool(kind, subset, cfg))
+    # ---------- Reka（.rkmod 模块）
+    # 与规则池同样引用 dist/surge 的规则集；模块带 kind: module，
+    # 才能在 Reka 的“预览模块 / 安装并启用”里被识别。
+    for kind, fname in (("all", "RuleHub.rkmod"), ("adblock", "RuleHub-Adblock.rkmod"), ("routing", "RuleHub-Routing.rkmod")):
+        subset = pick(kind)
+        write_text(DIST_DIR / "reka" / fname, build_reka_module(kind, subset, cfg))
 
     # ---------- Mihomo
     providers: List[str] = []
@@ -2278,6 +2383,33 @@ def build_links(cfg: dict, results: Sequence[CategoryResult], date_str: str) -> 
                 "规则池不含 MATCH（兜底交给主配置）；`proxy` 是插槽（slot），挂载时自动绑定到代理组，`direct` / `reject` 为内置目标。"
                 "规则集从 `dist/surge/domainset/*.list`（domain）和 `dist/surge/ruleset/*.list`（classical）读取，按 `update_interval` 自动更新；"
                 "池里只有规则，不含节点。",
+            ]
+        )
+
+    reka_modules = [
+        ("全量（分流 + 去广告）", "RuleHub.rkmod"),
+        ("仅拦截（STUN + 去广告）", "RuleHub-Adblock.rkmod"),
+        ("仅分流", "RuleHub-Routing.rkmod"),
+    ]
+    reka_mod_existing = [
+        (label, DIST_DIR / "reka" / name)
+        for label, name in reka_modules
+        if (DIST_DIR / "reka" / name).exists()
+    ]
+    if reka_mod_existing:
+        lines.extend(
+            ["", "## Reka（.rkmod 模块）", "", "| 用途 | 链接 |", "|---|---|"]
+        )
+        for label, p in reka_mod_existing:
+            lines.append(f"| {label} | `{base}/dist/reka/{p.name}` |")
+        lines.extend(
+            [
+                "",
+                "Reka → Modules → 添加模块 → 从 URL 安装（先显示“预览模块”，再点“安装并启用”）。"
+                "模块必须带 `kind: module`；模块规则会优先于主配置规则。",
+                "模块参数可以改四个策略目标：默认 白名单=`direct`、拦截=`reject`、代理=`Proxy`、直连=`direct`；"
+                "代理组不叫 `Proxy` 时在模块参数里改。",
+                "Rule Pool 与 .rkmod 模块二选一（同一用途别同时启用，否则规则重复）。",
             ]
         )
 
