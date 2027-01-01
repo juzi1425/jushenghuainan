@@ -356,6 +356,7 @@ Reka（[getreka.com](https://getreka.com)）用 **YAML profile**，支持四池�
 
 - 链接：`https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/reka/<上面文件名>`
 - 用法：Reka → Profiles → Rule Pool → `+` → **Attach Rule Pool → Remote**，粘贴对应文件的 raw 链接，添加后启用（iPhone 向右滑 / Mac 打开开关）。
+- ⚠️ **优先级**：Reka 的规则池默认是 `default`，评估顺序为 highest → 本配置/拖拽 → default → lowest → MATCH。如果 profile 自己已有 `IP-CIDR,100.64.0.0/10,DIRECT` 这类规则，它会先命中；要像 Surge 模块一样置顶，请把 Rule Pool 设为 **highest**（或拖到最前），或改用 `.rkmod` 模块。
 - 规则池只含 `schema-version`、`rule-sets`、`rules`，**不含 MATCH**，兜底仍由你的主配置 / Thin Profile 决定（与 Surge 模块不写 FINAL 同理）。
 - 目标策略：`whitelist` → 内置 `direct`，`block` → 内置 `reject`，`proxy` → **插槽 `proxy`**，`direct` → 内置 `direct`。挂载时 Reka 会按「同源组 → 本地组 → 已挂载策略池」的顺序自动绑定 `proxy` 插槽；找不到同名组时在池里手工点一下绑定即可。
 

@@ -133,3 +133,6 @@ DOMAIN-SUFFIX,static.dns.qiyipic.iqiyi.com
 DOMAIN-SUFFIX,union-httpdns.gslb.yy.com
 DOMAIN-SUFFIX,v6-data.video.dns.iqiyi.com
 DOMAIN-SUFFIX,yuyin-httpdns.gslb.yy.com
+
+# --- 阿里内部 MTL 平台（公网解析到 100.64.0.0/10 的 CGNAT 地址，直连必超时） ---
+DOMAIN,mtl.alibaba-inc.com
