@@ -1448,6 +1448,77 @@ def build_pipe_pmod(
     return "\n".join(lines)
 
 
+def build_reka_pool(
+    kind: str,
+    cats: Sequence[CategoryResult],
+    cfg: dict,
+) -> str:
+    """生成 Reka 远程规则池（Rule Pool）YAML。
+
+    Reka 的 Rule Pool 只包含 `schema-version` 与 `rules`（可带 `rule-sets`），
+    故意不写 MATCH，由挂载它的主配置决定兜底。
+    - domain 规则集直接读仓库的 dist/surge/domainset（前导 . 表示后缀）
+    - classical 规则集直接读 dist/surge/ruleset（Surge 条件，一行一条）
+    - proxy 目标写成插槽 `proxy`，由 Reka 挂载时绑定到你的代理组；
+      whitelist / direct 用内置 `direct`，block 用内置 `reject`。
+    """
+    repo = str(cfg.get("repo") or "OWNER/REPO").strip()
+    branch = str(cfg.get("branch") or "main").strip()
+    base = f"https://raw.githubusercontent.com/{repo}/{branch}"
+    interval = int(cfg.get("update_interval") or 86400)
+
+    names = {
+        "all": ("Rule Hub · 全量", "白名单 → 拦截（STUN + 去广告）→ 海外代理 → 直连"),
+        "adblock": ("Rule Hub · 仅拦截", "白名单放行 + STUN + 去广告拦截"),
+        "routing": ("Rule Hub · 仅分流", "海外代理 → 直连（AI / 流媒体 / 游戏 / Apple / 国内）"),
+    }
+    title, desc = names[kind]
+
+    def target(c: CategoryResult) -> str:
+        if c.cid == "block":
+            return "reject"
+        if c.cid == "proxy":
+            return "proxy"
+        return "direct"
+
+    lines: List[str] = [
+        f"# {title} · Reka Rule Pool",
+        "# 由 rule-hub 自动生成，请勿手改；要改请改 sources/",
+        f"# {desc}；规则来源：{repo}",
+        "schema-version: 1",
+        "rule-sets:",
+    ]
+    for c in cats:
+        if c.domain_rules:
+            lines.extend(
+                [
+                    f"  rh-{c.cid}:",
+                    "    behavior: domain",
+                    f"    url: {base}/dist/surge/domainset/{c.cid}.list",
+                    f"    interval: {interval}",
+                ]
+            )
+        if c.other_rules:
+            lines.extend(
+                [
+                    f"  rh-{c.cid}-rules:",
+                    "    behavior: classical",
+                    f"    url: {base}/dist/surge/ruleset/{c.cid}.list",
+                    f"    interval: {interval}",
+                ]
+            )
+
+    lines.append("rules:")
+    for c in cats:
+        t = target(c)
+        if c.domain_rules:
+            lines.append(f"  - RULE-SET, rh-{c.cid}, {t}")
+        if c.other_rules:
+            lines.append(f"  - RULE-SET, rh-{c.cid}-rules, {t}")
+    lines.append("")
+    return "\n".join(lines)
+
+
 # ---------------------------------------------------------------- 报告
 
 def human_size(n: int) -> str:
@@ -1708,6 +1779,30 @@ def verify_outputs(dist_dir: Path, cfg: dict) -> None:
             if count_rules(target, "/domainset/" in m.group(1)) == 0:
                 problems.append(f"pipe/{pmod.name}: 引用的规则集为空 → {m.group(1)}")
 
+    # ④ Reka Rule Pool 的 rule-set 引用
+    for yml in sorted((dist_dir / "reka").glob("*.yaml")):
+        text = yml.read_text(encoding="utf-8")
+        defined = set(
+            re.findall(r"^  ([A-Za-z0-9][A-Za-z0-9._-]*):\s*$", text, re.M)
+        )
+        for raw in text.splitlines():
+            m = re.match(r"^  - RULE-SET,\s*([^,]+),", raw)
+            if m and m.group(1).strip() not in defined:
+                problems.append(
+                    f"reka/{yml.name}: 规则引用了未定义的规则集 → {m.group(1).strip()}"
+                )
+            m = re.search(r"^\s*url:\s*(\S+)\s*$", raw)
+            if not m:
+                continue
+            target = resolve(m.group(1))
+            if target is None:
+                continue
+            if not target.exists():
+                problems.append(f"reka/{yml.name}: 引用的文件不存在 → {m.group(1)}")
+                continue
+            if count_rules(target, "/domainset/" in m.group(1)) == 0:
+                problems.append(f"reka/{yml.name}: 引用的规则集为空 → {m.group(1)}")
+
     if problems:
         raise BuildError("产物自检失败：\n  " + "\n  ".join(problems))
 
@@ -1845,7 +1940,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     BUILD_STATE_PATH = staging / ".buildhash"
 
     # ---------- 清理旧产物（只清 staging，不碰 sources/scripts 和真正的 dist）
-    for sub in ("surge", "mihomo", "quanx", "loon", "shadowrocket", "pipe"):
+    for sub in ("surge", "mihomo", "quanx", "loon", "shadowrocket", "pipe", "reka"):
         target = DIST_DIR / sub
         if target.exists():
             for p in sorted(target.rglob("*"), reverse=True):
@@ -1925,6 +2020,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for kind, fname in (("all", "RuleHub.pmod"), ("adblock", "RuleHub-Adblock.pmod"), ("routing", "RuleHub-Routing.pmod")):
         subset = pick(kind)
         write_text(DIST_DIR / "pipe" / fname, build_pipe_pmod(kind, subset, cfg))
+
+    # ---------- Reka（远程 Rule Pool）
+    # 直接引用 dist/surge 的 domainset（domain）和 ruleset（classical），
+    # Reka 原生支持 IP-CIDR6，不需要像 Pipe 那样再转一份 ruleset。
+    for kind, fname in (("all", "RuleHub.yaml"), ("adblock", "RuleHub-Adblock.yaml"), ("routing", "RuleHub-Routing.yaml")):
+        subset = pick(kind)
+        write_text(DIST_DIR / "reka" / fname, build_reka_pool(kind, subset, cfg))
 
     # ---------- Mihomo
     providers: List[str] = []
@@ -2150,6 +2252,32 @@ def build_links(cfg: dict, results: Sequence[CategoryResult], date_str: str) -> 
                 "```",
                 "",
                 "三个子模块互斥，只装一个。默认 `proxy_policy=Proxy`；代理组不叫 Proxy 时在模块设置里改。",
+            ]
+        )
+
+    reka_pools = [
+        ("全量（分流 + 去广告）", "RuleHub.yaml"),
+        ("仅拦截（STUN + 去广告）", "RuleHub-Adblock.yaml"),
+        ("仅分流", "RuleHub-Routing.yaml"),
+    ]
+    reka_existing = [
+        (label, DIST_DIR / "reka" / name)
+        for label, name in reka_pools
+        if (DIST_DIR / "reka" / name).exists()
+    ]
+    if reka_existing:
+        lines.extend(
+            ["", "## Reka（远程 Rule Pool）", "", "| 用途 | 链接 |", "|---|---|"]
+        )
+        for label, p in reka_existing:
+            lines.append(f"| {label} | `{base}/dist/reka/{p.name}` |")
+        lines.extend(
+            [
+                "",
+                "Reka → Profiles → Rule Pool → `+` → Attach Rule Pool → Remote，粘贴对应链接，添加后启用。",
+                "规则池不含 MATCH（兜底交给主配置）；`proxy` 是插槽（slot），挂载时自动绑定到代理组，`direct` / `reject` 为内置目标。"
+                "规则集从 `dist/surge/domainset/*.list`（domain）和 `dist/surge/ruleset/*.list`（classical）读取，按 `update_interval` 自动更新；"
+                "池里只有规则，不含节点。",
             ]
         )
 

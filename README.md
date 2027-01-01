@@ -1,7 +1,7 @@
 # rule-hub · 手机分流与去广告规则仓库
 
 一个**只放规则**的仓库：不存节点、不存 MITM 证书、不存脚本和重写。
-每天自动拉取上游 → 清洗去重 → 应用白名单 → 编译成 Surge / Pipe / Mihomo / Quantumult X / Loon / Shadowrocket 六套产物。
+每天自动拉取上游 → 清洗去重 → 应用白名单 → 编译成 Surge / Pipe / Reka / Mihomo / Quantumult X / Loon / Shadowrocket 七套产物。
 
 ---
 
@@ -117,6 +117,10 @@ rule-hub/
 │   │   ├── RuleHub-Adblock.pmod         Pipe 子模块：仅拦截
 │   │   ├── RuleHub-Routing.pmod         Pipe 子模块：仅分流
 │   │   └── ruleset/<分类>.list          Pipe 用规则集（IP-CIDR6 已转成 IP-CIDR）
+│   ├── reka/
+│   │   ├── RuleHub.yaml                 Reka 远程 Rule Pool：全量
+│   │   ├── RuleHub-Adblock.yaml         Reka 远程 Rule Pool：仅拦截
+│   │   └── RuleHub-Routing.yaml         Reka 远程 Rule Pool：仅分流
 │   ├── LINKS.md                       全部直链总表
 │   ├── CREDITS.md                     上游清单 + 许可证归属
 │   ├── build-report.md                构建统计报告
@@ -335,6 +339,28 @@ export default {
 - 模块里那一条 `IP-ASN` 规则（取 proxy 规则集里本来就有的 ASN）用于触发 Pipe 加载 ASN 数据库。
 - 本机没有 Pipe 的 `pipe` CLI，只做了 Node 语法检查；请在设备上 `pipe check` / 应用内检查一次。
 
+### Reka（远程 Rule Pool）
+
+Reka（[getreka.com](https://getreka.com)）用 **YAML profile**，支持四池架构：节点池 / 策略池 / **规则池（Rule Pool）** / DNS 池。本仓库生成三个可以直接远程挂载的 **Rule Pool**：
+
+| 文件 | 用途 |
+|---|---|
+| `dist/reka/RuleHub.yaml` | 全量（白名单 → 拦截 → 代理 → 直连） |
+| `dist/reka/RuleHub-Adblock.yaml` | 仅拦截（白名单放行 + STUN + 去广告） |
+| `dist/reka/RuleHub-Routing.yaml` | 仅分流（代理 + 直连） |
+
+- 链接：`https://raw.githubusercontent.com/juzi1425/jushenghuainan/main/dist/reka/<上面文件名>`
+- 用法：Reka → Profiles → Rule Pool → `+` → **Attach Rule Pool → Remote**，粘贴对应文件的 raw 链接，添加后启用（iPhone 向右滑 / Mac 打开开关）。
+- 规则池只含 `schema-version`、`rule-sets`、`rules`，**不含 MATCH**，兜底仍由你的主配置 / Thin Profile 决定（与 Surge 模块不写 FINAL 同理）。
+- 目标策略：`whitelist` → 内置 `direct`，`block` → 内置 `reject`，`proxy` → **插槽 `proxy`**，`direct` → 内置 `direct`。挂载时 Reka 会按「同源组 → 本地组 → 已挂载策略池」的顺序自动绑定 `proxy` 插槽；找不到同名组时在池里手工点一下绑定即可。
+- 规则集直接读本仓库产物：
+  - `dist/surge/domainset/<分类>.list` → `behavior: domain`（前导 `.` 表示后缀，Reka 原生支持）
+  - `dist/surge/ruleset/<分类>.list` → `behavior: classical`（Surge 条件，一行一条；Reka 原生支持 `IP-CIDR6`，无需转换）
+- 三个池互斥，按你的用途只挂一个。规则池只含规则、不含节点；节点请用 Reka 自己的节点订阅 / Node Pool。
+- Reka 端能力（`getreka.com` 文档）：规则池可从 GitHub raw 直接远程挂载、按间隔更新；也支持导入 Clash / Mihomo / Surge / Loon / QX / Shadowrocket / sing-box，但本仓库的 Reka 产物是原生 Rule Pool，不需要转换。
+
+> Reka 文档在 `getreka.com`（直连若被 Cloudflare 拦截，开代理后即可访问）；核心字段参考其 Profile Reference 的 Rules and Rule Sets 页。
+
 ---
 
 ## 六、设计决策
@@ -354,6 +380,7 @@ export default {
 | 受保护域名守卫 | `protect:` 里的域名若被上游整域拦截，自动剔除那条宽泛规则并告警 |
 | 产物先暂存再替换 | 先生成到 `.dist-staging`，校验通过才替换 `dist/`；中途失败时旧产物不变 |
 | 构建末尾校验引用 | Surge 模块与 Mihomo providers 引用的本仓库文件必须存在且至少有一条有效规则，否则构建失败 |
+| Reka 用远程 Rule Pool，不生成整份 profile | 四池架构里规则池可独立挂载；池内不写 MATCH，`proxy` 用插槽由 Reka 挂载时绑定，节点/DNS/策略池仍由用户的 Reka 配置提供 |
 
 ---
 
